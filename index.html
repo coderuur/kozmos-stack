@@ -889,6 +889,7 @@
 
       function triggerGameOver(missedBlock) {
         state = "gameover";
+        canvas.style.cursor = "default";
         canRestartAt = performance.now() + 360;
         activeBlock = null;
         perfectStreak = 0;
@@ -1063,6 +1064,7 @@
         ensureAudio();
         resetTower();
         state = "playing";
+        canvas.style.cursor = "pointer";
         overlayEl.classList.add("hidden");
         spawnNextBlock();
       }
@@ -1186,8 +1188,7 @@
       }
 
       // Input handlers
-      function handlePrimaryAction(e) {
-        if (e && e.target && e.target.closest("button")) return;
+      function handleKeyboardAction() {
         if (state === "playing") {
           dropBlock();
         } else if (state === "idle") {
@@ -1198,8 +1199,9 @@
       }
 
       canvas.addEventListener("pointerdown", (e) => {
+        if (state !== "playing") return;
         e.preventDefault();
-        handlePrimaryAction(e);
+        dropBlock();
       });
 
       startBtn.addEventListener("click", (e) => {
@@ -1216,7 +1218,7 @@
         if (e.repeat) return;
         if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowDown") {
           e.preventDefault();
-          handlePrimaryAction();
+          handleKeyboardAction();
         } else if ((e.code === "KeyR") && state === "gameover") {
           e.preventDefault();
           startGame();

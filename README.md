@@ -30,3 +30,4 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D i
 | `v1.0.0-kozmos-stack` | İlk 2.5D izometrik Kozmos Stack sürümü |
 | `v1.0.1-desktop-icon` | Özel altın izometrik masaüstü ikonu ve SVG favicon |
 | `v1.0.2-security-hardening` | Sıkı CSP, güvenli `localStorage` doğrulaması, yeni rekor düzeltmesi ve `.gitignore` sertleştirmesi |
+| `v1.0.3-no-canvas-reset` | Oyun bitince kule/canvas üzerine tıklamanın oyunu sıfırlaması kapatıldı (yeniden başlatma yalnızca Tekrar Oyna butonu veya klavye ile) |
