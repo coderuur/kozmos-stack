@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';" />
   <title>KOZMOS // STACK</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a12'/%3E%3Cpolygon points='32,34 52,44 32,54 12,44' fill='%23785c24'/%3E%3Cpolygon points='32,24 50,33 32,42 14,33' fill='%23b58c32'/%3E%3Cpolygon points='32,12 48,20 32,28 16,20' fill='%23f0d27a'/%3E%3C/svg%3E" />
   <style>
@@ -458,6 +460,27 @@
       const EXPAND_STREAK = 5;
       const EXPAND_AMOUNT = 14;
       const STORAGE_KEY = "kozmos_stack_best_v1";
+      const MAX_SAFE_SCORE = 100000;
+
+      function readBestScore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return 0;
+          const parsed = Number.parseInt(raw, 10);
+          return Number.isSafeInteger(parsed) && parsed >= 0 && parsed <= MAX_SAFE_SCORE ? parsed : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBestScore(val) {
+        if (!Number.isSafeInteger(val) || val < 0 || val > MAX_SAFE_SCORE) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch {
+          // Ignore storage quota or sandboxed file:// restrictions
+        }
+      }
 
       // State
       let width = 0;
@@ -472,7 +495,8 @@
       let stars = [];
 
       let score = 0;
-      let bestScore = Number(localStorage.getItem(STORAGE_KEY) || "0") || 0;
+      let bestScore = readBestScore();
+      let achievedNewBest = false;
       let perfectStreak = 0;
       let maxStreak = 0;
       let totalPerfects = 0;
@@ -745,6 +769,7 @@
         debris = [];
         ripples = [];
         score = 0;
+        achievedNewBest = false;
         perfectStreak = 0;
         maxStreak = 0;
         totalPerfects = 0;
@@ -881,10 +906,10 @@
         shakeIntensity = 6;
         playGameOverSound();
 
-        const isNewBest = score > bestScore;
-        if (isNewBest) {
+        if (score > bestScore) {
           bestScore = score;
-          localStorage.setItem(STORAGE_KEY, String(bestScore));
+          achievedNewBest = true;
+          saveBestScore(bestScore);
         }
 
         // Pull camera back to admire the full tower
@@ -893,7 +918,7 @@
         targetCamZoom = Math.max(0.42, Math.min(0.95, 290 / (towerHeight + 170)));
 
         const stratum = getStratum(score);
-        overKicker.textContent = isNewBest ? "✦ YENİ REKOR" : "Kule Tamamlandı";
+        overKicker.textContent = achievedNewBest ? "✦ YENİ REKOR" : "Kule Tamamlandı";
         overRankTitle.textContent = `${stratum.name} Katmanı`;
         overQuote.textContent = `“${stratum.quote}”`;
         statScore.textContent = String(score);
@@ -963,7 +988,8 @@
           score += 1;
           if (score > bestScore) {
             bestScore = score;
-            localStorage.setItem(STORAGE_KEY, String(bestScore));
+            achievedNewBest = true;
+            saveBestScore(bestScore);
           }
 
           playPerfectSound(perfectStreak);
@@ -1024,7 +1050,8 @@
         score += 1;
         if (score > bestScore) {
           bestScore = score;
-          localStorage.setItem(STORAGE_KEY, String(bestScore));
+          achievedNewBest = true;
+          saveBestScore(bestScore);
         }
 
         playPlaceSound();

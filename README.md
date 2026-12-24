@@ -7,7 +7,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D i
 - **Kusursuz Hizalama & Genişleme Bonusu:** Tam hizada altın dalga efekti; üst üste 5 kusursuz hizalamada bloğun yeniden genişlemesi.
 - **Web Audio API Sentezleyici:** Harici ses dosyası olmadan her kusursuz seride yükselen pentatonik nota tepkisi.
 - **Kozmos Katmanları:** *Kıvılcım → Stoa → Panteon → Gnosis → Apeiron → Kozmos (45. kat)*.
-- **Kalıcı Rekor:** En yüksek skor tarayıcıda (`localStorage`) saklanır.
+- **Kalıcı Rekor:** En yüksek skor tarayıcıda (`localStorage`) sınır doğrulamasıyla saklanır.
 
 ## Nasıl Oynanır?
 `index.html` dosyasını herhangi bir modern tarayıcıda açmanız yeterlidir.
@@ -17,3 +17,16 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D i
 | `Space` / `Enter` / `↓` / Tıkla | Bloğu bırak / Oyunu başlat |
 | `R` | Oyun bitince hızlı yeniden başlat |
 | `M` | Sesi aç / kapat |
+
+## Güvenlik & Gizlilik
+- Sıfır harici ağ çağrısı, sıfır takipçi ve sıfır üçüncü parti bağımlılık.
+- Sıkı `Content-Security-Policy` (`default-src 'none'`, `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`) ve `no-referrer` politikası uygulanır.
+- Tüm DOM güncellemeleri yalnızca `textContent` ile yapılır (`innerHTML` / `eval` kullanılmaz).
+- `localStorage` okumaları `try/catch` ve tam sayı aralık doğrulamasıyla korunur.
+
+## GitHub Değişim Noktaları (Checkpoint Tags)
+| Etiket | Özet |
+| :--- | :--- |
+| `v1.0.0-kozmos-stack` | İlk 2.5D izometrik Kozmos Stack sürümü |
+| `v1.0.1-desktop-icon` | Özel altın izometrik masaüstü ikonu ve SVG favicon |
+| `v1.0.2-security-hardening` | Sıkı CSP, güvenli `localStorage` doğrulaması, yeni rekor düzeltmesi ve `.gitignore` sertleştirmesi |
