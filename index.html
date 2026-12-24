@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KOZMOS // STACK</title>
+  <style>
+    :root {
+      --bg-deep: #09090d;
+      --bg-mid: #111018;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.28);
+      --ink: #f3efe6;
+      --muted: rgba(243, 239, 230, 0.56);
+      --border: rgba(243, 239, 230, 0.12);
+      --panel: rgba(13, 12, 19, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(18px, env(safe-area-inset-top)) 22px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .brand-rank {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      transition: color 0.3s ease;
+    }
+
+    .brand-rank strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      color: var(--ink);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-muted {
+      color: var(--muted);
+    }
+
+    button.pill {
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+    }
+
+    button.pill:hover {
+      border-color: var(--gold-soft);
+      background: rgba(24, 22, 34, 0.9);
+    }
+
+    button.pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Center Score Display */
+    .score-stage {
+      position: fixed;
+      top: 10vh;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(54px, 11vw, 88px);
+      line-height: 1;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+
+    .score-value.bump {
+      transform: scale(1.12);
+    }
+
+    .score-value.perfect-flash {
+      color: #f3d778;
+    }
+
+    .combo-badge {
+      min-height: 22px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .combo-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Milestone Toast */
+    .milestone-toast {
+      position: fixed;
+      top: calc(10vh + 106px);
+      left: 50%;
+      transform: translate(-50%, 8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(17, 15, 24, 0.86);
+      color: #f0d88b;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 11;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      white-space: nowrap;
+    }
+
+    .milestone-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Start & Game Over Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 20px max(42px, env(safe-area-inset-bottom));
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: min(380px, 100%);
+      padding: 24px 24px 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      text-align: center;
+      pointer-events: auto;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(243, 239, 230, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .stat-val.gold {
+      color: #f0d88b;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.12));
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.34), rgba(212, 175, 55, 0.18));
+      border-color: var(--gold);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .hint-line {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 11px;
+      color: var(--ink);
+      margin: 0 2px;
+    }
+
+    @media (max-width: 520px) {
+      .hud-top {
+        padding: max(14px, env(safe-area-inset-top)) 14px 0;
+      }
+      .score-stage {
+        top: 11.5vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Kozmos Stack Oyunu"></canvas>
+
+  <header class="hud-top">
+    <div class="brand">
+      <div class="brand-title">KOZMOS // STACK</div>
+      <div class="brand-rank">Katman: <strong id="rankName">Kıvılcım</strong></div>
+    </div>
+    <div class="hud-actions">
+      <div class="pill" title="En yüksek skor">
+        <span class="pill-muted">REKOR</span>
+        <span id="bestScore">0</span>
+      </div>
+      <button id="soundToggle" class="pill" type="button" aria-label="Sesi aç veya kapat">
+        <span id="soundIcon">♪</span>
+        <span id="soundLabel">Ses Açık</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="score-stage" aria-live="polite">
+    <div id="scoreValue" class="score-value">0</div>
+    <div id="comboBadge" class="combo-badge"></div>
+  </div>
+
+  <div id="milestoneToast" class="milestone-toast"></div>
+
+  <div id="overlay" class="overlay">
+    <div id="startCard" class="card">
+      <div class="card-kicker">Kozmik Denge Oyunu</div>
+      <h1 class="card-title">Kozmos Kulesi</h1>
+      <p class="card-desc">
+        Süzülen blokları tam hizada bırak. Taşan kenarlar kesilir; üst üste
+        <strong>5 kusursuz</strong> hizalama bloğunu yeniden genişletir.
+      </p>
+      <button id="startBtn" class="btn-primary" type="button">Kuleyi Başlat</button>
+      <div class="hint-line">
+        <span class="kbd">Space</span> veya ekrana dokun / tıkla
+      </div>
+    </div>
+
+    <div id="gameOverCard" class="card" style="display: none;">
+      <div id="overKicker" class="card-kicker">Kule Tamamlandı</div>
+      <h2 id="overRankTitle" class="card-title">Stoa Katmanı</h2>
+      <p id="overQuote" class="card-desc"></p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Yükseklik</div>
+          <div id="statScore" class="stat-val gold">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">En İyi Seri</div>
+          <div id="statCombo" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Kusursuz</div>
+          <div id="statPerfects" class="stat-val">0</div>
+        </div>
+      </div>
+      <button id="restartBtn" class="btn-primary" type="button">Tekrar Oyna</button>
+      <div class="hint-line">
+        Hızlı yeniden başlatma: <span class="kbd">Space</span> veya <span class="kbd">R</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+
+      // DOM refs
+      const scoreEl = document.getElementById("scoreValue");
+      const comboEl = document.getElementById("comboBadge");
+      const bestEl = document.getElementById("bestScore");
+      const rankNameEl = document.getElementById("rankName");
+      const milestoneToast = document.getElementById("milestoneToast");
+      const overlayEl = document.getElementById("overlay");
+      const startCard = document.getElementById("startCard");
+      const gameOverCard = document.getElementById("gameOverCard");
+      const overKicker = document.getElementById("overKicker");
+      const overRankTitle = document.getElementById("overRankTitle");
+      const overQuote = document.getElementById("overQuote");
+      const statScore = document.getElementById("statScore");
+      const statCombo = document.getElementById("statCombo");
+      const statPerfects = document.getElementById("statPerfects");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const soundToggle = document.getElementById("soundToggle");
+      const soundLabel = document.getElementById("soundLabel");
+      const soundIcon = document.getElementById("soundIcon");
+
+      // Kozmos Strata (45 felsefi görüşe selam)
+      const STRATA = [
+        { min: 0,  name: "Kıvılcım",    quote: "Her kule ilk dengeli nefesle başlar." },
+        { min: 5,  name: "Stoa",        quote: "Sarsılmayan merkez, dış fırtınayı sessizleştirir." },
+        { min: 12, name: "Panteon",     quote: "Parça ile bütün aynı eksende hizalandı." },
+        { min: 20, name: "Gnosis",      quote: "Ritim hızlandıkça zihin berraklaşır." },
+        { min: 30, name: "Apeiron",     quote: "Sınırların ötesinde yalnızca saf denge kalır." },
+        { min: 45, name: "Kozmos",      quote: "45 kadim görüşün zirvesine ulaştın." }
+      ];
+
+      function getStratum(score) {
+        let current = STRATA[0];
+        for (const s of STRATA) {
+          if (score >= s.min) current = s;
+        }
+        return current;
+      }
+
+      // Constants
+      const BASE_SIZE = 150;
+      const BLOCK_HEIGHT = 25;
+      const COS30 = 0.8660254;
+      const SIN30 = 0.5;
+      const PERFECT_TOLERANCE = 6.2;
+      const EXPAND_STREAK = 5;
+      const EXPAND_AMOUNT = 14;
+      const STORAGE_KEY = "kozmos_stack_best_v1";
+
+      // State
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      let state = "idle"; // idle | playing | gameover
+      let blocks = [];
+      let activeBlock = null;
+      let debris = [];
+      let ripples = [];
+      let stars = [];
+
+      let score = 0;
+      let bestScore = Number(localStorage.getItem(STORAGE_KEY) || "0") || 0;
+      let perfectStreak = 0;
+      let maxStreak = 0;
+      let totalPerfects = 0;
+      let lastStratumName = STRATA[0].name;
+      let toastTimer = null;
+
+      // Camera & juice
+      let camY = 0;
+      let targetCamY = 0;
+      let camZoom = 1;
+      let targetCamZoom = 1;
+      let shakeTime = 0;
+      let shakeIntensity = 0;
+      let baseHue = 34; // Warm gold/amber start
+      let lastTime = 0;
+      let canRestartAt = 0;
+
+      // Audio (Web Audio API synth — zero external files)
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      // Harmonic pentatonic frequencies (D minor / Kozmos Noktürn mood)
+      const SCALE_FREQS = [
+        293.66, 329.63, 349.23, 440.00, 466.16, 523.25,
+        587.33, 659.25, 698.46, 880.00, 932.33, 1046.50,
+        1174.66, 1318.51
+      ];
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playPlaceSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(175 + Math.min(score * 3, 120), now);
+        osc.frequency.exponentialRampToValueAtTime(92, now + 0.11);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playPerfectSound(streak) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const idx = Math.min(streak - 1, SCALE_FREQS.length - 1);
+        const freq = SCALE_FREQS[idx];
+
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const gain = ac.createGain();
+
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+
+        const gain2 = ac.createGain();
+        gain2.gain.setValueAtTime(0.04, now);
+        gain2.gain.exponentialRampToValueAtTime(0.0005, now + 0.22);
+
+        osc1.connect(gain);
+        osc2.connect(gain2);
+        gain2.connect(gain);
+        gain.connect(ac.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.48);
+        osc2.stop(now + 0.26);
+      }
+
+      function playGameOverSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [220, 164.81].forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + i * 0.09 + 0.45);
+          gain.gain.setValueAtTime(0.12, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.09 + 0.48);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.5);
+        });
+      }
+
+      // Color palette progression — curated celestial obsidian/gold/dusk spectrum
+      function blockColor(level) {
+        // Gentle cycling through warm bronze -> dusty violet -> deep teal -> astral amber -> rose slate
+        const hue = (baseHue + level * 9.5) % 360;
+        const sat = 36 + Math.sin(level * 0.25) * 10;
+        const lightTop = 58;
+        const lightLeft = 40;
+        const lightRight = 28;
+        return {
+          top: `hsl(${hue}, ${sat}%, ${lightTop}%)`,
+          left: `hsl(${hue}, ${sat + 4}%, ${lightLeft}%)`,
+          right: `hsl(${hue}, ${sat + 6}%, ${lightRight}%)`,
+          edge: `hsla(${hue}, ${sat + 15}%, 82%, 0.34)`,
+          glow: `hsla(${hue}, ${sat + 25}%, 72%, 0.9)`
+        };
+      }
+
+      function initStars() {
+        stars = [];
+        const count = Math.min(110, Math.floor((width * height) / 11000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.35 + 0.35,
+            a: Math.random() * 0.55 + 0.15,
+            twinkle: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.7 + 0.3
+          });
+        }
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initStars();
+      }
+
+      function getBaseScale() {
+        const minDim = Math.min(width, height);
+        return Math.max(0.72, Math.min(1.22, minDim / 640));
+      }
+
+      function project(wx, wy, wz) {
+        const scale = getBaseScale() * camZoom;
+        const originX = width * 0.5;
+        const originY = height * 0.64;
+
+        let sx = 0;
+        let sy = 0;
+        if (shakeTime > 0) {
+          sx = (Math.random() - 0.5) * shakeIntensity;
+          sy = (Math.random() - 0.5) * shakeIntensity;
+        }
+
+        const isoX = (wx - wz) * COS30;
+        const isoY = (wx + wz) * SIN30 - (wy - camY);
+
+        return {
+          x: originX + isoX * scale + sx,
+          y: originY + isoY * scale + sy
+        };
+      }
+
+      function drawPrism(b, alpha = 1, customColors = null) {
+        const c = customColors || b.colors;
+        const x0 = b.x;
+        const x1 = b.x + b.w;
+        const z0 = b.z;
+        const z1 = b.z + b.d;
+        const y0 = b.y;
+        const y1 = b.y + b.h;
+
+        const pTopBack  = project(x0, y1, z0);
+        const pTopRight = project(x1, y1, z0);
+        const pTopFront = project(x1, y1, z1);
+        const pTopLeft  = project(x0, y1, z1);
+
+        const pBotRight = project(x1, y0, z0);
+        const pBotFront = project(x1, y0, z1);
+        const pBotLeft  = project(x0, y0, z1);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Left-Front face (z = z1)
+        ctx.beginPath();
+        ctx.moveTo(pTopLeft.x, pTopLeft.y);
+        ctx.lineTo(pTopFront.x, pTopFront.y);
+        ctx.lineTo(pBotFront.x, pBotFront.y);
+        ctx.lineTo(pBotLeft.x, pBotLeft.y);
+        ctx.closePath();
+        ctx.fillStyle = c.left;
+        ctx.fill();
+
+        // Right-Front face (x = x1)
+        ctx.beginPath();
+        ctx.moveTo(pTopFront.x, pTopFront.y);
+        ctx.lineTo(pTopRight.x, pTopRight.y);
+        ctx.lineTo(pBotRight.x, pBotRight.y);
+        ctx.lineTo(pBotFront.x, pBotFront.y);
+        ctx.closePath();
+        ctx.fillStyle = c.right;
+        ctx.fill();
+
+        // Top face (y = y1)
+        ctx.beginPath();
+        ctx.moveTo(pTopBack.x, pTopBack.y);
+        ctx.lineTo(pTopRight.x, pTopRight.y);
+        ctx.lineTo(pTopFront.x, pTopFront.y);
+        ctx.lineTo(pTopLeft.x, pTopLeft.y);
+        ctx.closePath();
+        ctx.fillStyle = c.top;
+        ctx.fill();
+
+        // Crisp subtle rim highlight on top diamond
+        ctx.strokeStyle = c.edge;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawRipple(r) {
+        const pad = r.progress * 34;
+        const x0 = r.x - pad;
+        const x1 = r.x + r.w + pad;
+        const z0 = r.z - pad;
+        const z1 = r.z + r.d + pad;
+        const y = r.y;
+
+        const p0 = project(x0, y, z0);
+        const p1 = project(x1, y, z0);
+        const p2 = project(x1, y, z1);
+        const p3 = project(x0, y, z1);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.strokeStyle = r.gold
+          ? `rgba(243, 215, 120, ${(1 - r.progress) * 0.9})`
+          : `rgba(243, 239, 230, ${(1 - r.progress) * 0.65})`;
+        ctx.lineWidth = (1 - r.progress) * 3.2 + 0.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function resetTower() {
+        baseHue = 32;
+        blocks = [];
+        debris = [];
+        ripples = [];
+        score = 0;
+        perfectStreak = 0;
+        maxStreak = 0;
+        totalPerfects = 0;
+        lastStratumName = STRATA[0].name;
+
+        // Foundation pedestal + base block
+        const baseColors = {
+          top: "#262333",
+          left: "#1b1926",
+          right: "#13121c",
+          edge: "rgba(212, 175, 55, 0.35)"
+        };
+
+        blocks.push({
+          x: -BASE_SIZE / 2,
+          z: -BASE_SIZE / 2,
+          w: BASE_SIZE,
+          d: BASE_SIZE,
+          y: -260,
+          h: 260,
+          colors: baseColors,
+          isPedestal: true
+        });
+
+        blocks.push({
+          x: -BASE_SIZE / 2,
+          z: -BASE_SIZE / 2,
+          w: BASE_SIZE,
+          d: BASE_SIZE,
+          y: 0,
+          h: BLOCK_HEIGHT,
+          colors: blockColor(0)
+        });
+
+        activeBlock = null;
+        camY = 0;
+        targetCamY = 0;
+        camZoom = 1;
+        targetCamZoom = 1;
+
+        updateHUD(false);
+      }
+
+      function spawnNextBlock() {
+        const prev = blocks[blocks.length - 1];
+        const level = blocks.length - 1; // 1, 2, 3...
+        const axis = level % 2 === 1 ? "x" : "z";
+        const travel = Math.max(BASE_SIZE * 1.18, 172);
+        const speed = Math.min(415, 185 + level * 6.8);
+        const startDir = level % 4 < 2 ? 1 : -1;
+
+        const next = {
+          x: prev.x,
+          z: prev.z,
+          w: prev.w,
+          d: prev.d,
+          y: prev.y + prev.h,
+          h: BLOCK_HEIGHT,
+          axis,
+          dir: startDir,
+          speed,
+          minPos: (axis === "x" ? prev.x : prev.z) - travel,
+          maxPos: (axis === "x" ? prev.x : prev.z) + travel,
+          colors: blockColor(level)
+        };
+
+        if (axis === "x") {
+          next.x = startDir === 1 ? next.minPos : next.maxPos;
+        } else {
+          next.z = startDir === 1 ? next.minPos : next.maxPos;
+        }
+
+        activeBlock = next;
+        targetCamY = Math.max(0, next.y - BLOCK_HEIGHT * 2);
+      }
+
+      function showMilestone(stratum) {
+        milestoneToast.textContent = `✦ ${stratum.name.toUpperCase()} KATMANI`;
+        milestoneToast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          milestoneToast.classList.remove("show");
+        }, 2200);
+      }
+
+      function updateHUD(isPerfect) {
+        scoreEl.textContent = String(score);
+        bestEl.textContent = String(bestScore);
+
+        const stratum = getStratum(score);
+        rankNameEl.textContent = stratum.name;
+        if (score > 0 && stratum.name !== lastStratumName) {
+          lastStratumName = stratum.name;
+          showMilestone(stratum);
+        }
+
+        if (score > 0) {
+          scoreEl.classList.remove("bump", "perfect-flash");
+          void scoreEl.offsetWidth;
+          scoreEl.classList.add("bump");
+          if (isPerfect) scoreEl.classList.add("perfect-flash");
+          setTimeout(() => {
+            scoreEl.classList.remove("bump", "perfect-flash");
+          }, 220);
+        }
+
+        if (perfectStreak >= 1) {
+          const suffix = perfectStreak >= EXPAND_STREAK ? " · GENİŞLEDİ" : "";
+          comboEl.textContent = perfectStreak === 1
+            ? "✦ KUSURSUZ"
+            : `✦ KUSURSUZ ×${perfectStreak}${suffix}`;
+          comboEl.classList.add("visible");
+        } else {
+          comboEl.classList.remove("visible");
+        }
+      }
+
+      function triggerGameOver(missedBlock) {
+        state = "gameover";
+        canRestartAt = performance.now() + 360;
+        activeBlock = null;
+        perfectStreak = 0;
+
+        debris.push({
+          ...missedBlock,
+          vx: missedBlock.axis === "x" ? missedBlock.dir * 34 : 0,
+          vz: missedBlock.axis === "z" ? missedBlock.dir * 34 : 0,
+          vy: -20,
+          alpha: 1,
+          isBehind: false
+        });
+
+        shakeTime = 0.24;
+        shakeIntensity = 6;
+        playGameOverSound();
+
+        const isNewBest = score > bestScore;
+        if (isNewBest) {
+          bestScore = score;
+          localStorage.setItem(STORAGE_KEY, String(bestScore));
+        }
+
+        // Pull camera back to admire the full tower
+        const towerHeight = Math.max(BLOCK_HEIGHT, blocks.length * BLOCK_HEIGHT);
+        targetCamY = towerHeight * 0.42;
+        targetCamZoom = Math.max(0.42, Math.min(0.95, 290 / (towerHeight + 170)));
+
+        const stratum = getStratum(score);
+        overKicker.textContent = isNewBest ? "✦ YENİ REKOR" : "Kule Tamamlandı";
+        overRankTitle.textContent = `${stratum.name} Katmanı`;
+        overQuote.textContent = `“${stratum.quote}”`;
+        statScore.textContent = String(score);
+        statCombo.textContent = String(maxStreak);
+        statPerfects.textContent = String(totalPerfects);
+        bestEl.textContent = String(bestScore);
+        comboEl.classList.remove("visible");
+
+        startCard.style.display = "none";
+        gameOverCard.style.display = "block";
+        overlayEl.classList.remove("hidden");
+      }
+
+      function dropBlock() {
+        if (state !== "playing" || !activeBlock) return;
+
+        const curr = activeBlock;
+        const prev = blocks[blocks.length - 1];
+        const axis = curr.axis;
+        const delta = axis === "x" ? curr.x - prev.x : curr.z - prev.z;
+
+        // Perfect alignment
+        if (Math.abs(delta) <= PERFECT_TOLERANCE) {
+          perfectStreak += 1;
+          totalPerfects += 1;
+          if (perfectStreak > maxStreak) maxStreak = perfectStreak;
+
+          let placedX = prev.x;
+          let placedZ = prev.z;
+          let placedW = prev.w;
+          let placedD = prev.d;
+
+          // Reward 5+ perfects by expanding block back toward BASE_SIZE
+          if (perfectStreak >= EXPAND_STREAK) {
+            if (axis === "x" && placedW < BASE_SIZE) {
+              const grow = Math.min(EXPAND_AMOUNT, BASE_SIZE - placedW);
+              placedX -= grow / 2;
+              placedW += grow;
+            } else if (axis === "z" && placedD < BASE_SIZE) {
+              const grow = Math.min(EXPAND_AMOUNT, BASE_SIZE - placedD);
+              placedZ -= grow / 2;
+              placedD += grow;
+            }
+          }
+
+          const placed = {
+            x: placedX,
+            z: placedZ,
+            w: placedW,
+            d: placedD,
+            y: curr.y,
+            h: curr.h,
+            colors: curr.colors
+          };
+
+          blocks.push(placed);
+          ripples.push({
+            x: placed.x,
+            z: placed.z,
+            w: placed.w,
+            d: placed.d,
+            y: placed.y + placed.h,
+            progress: 0,
+            gold: perfectStreak >= 2
+          });
+
+          score += 1;
+          if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem(STORAGE_KEY, String(bestScore));
+          }
+
+          playPerfectSound(perfectStreak);
+          updateHUD(true);
+          spawnNextBlock();
+          return;
+        }
+
+        // Partial overlap or complete miss
+        const currStart = axis === "x" ? curr.x : curr.z;
+        const currSize = axis === "x" ? curr.w : curr.d;
+        const prevStart = axis === "x" ? prev.x : prev.z;
+        const prevSize = axis === "x" ? prev.w : prev.d;
+
+        const overlapStart = Math.max(currStart, prevStart);
+        const overlapEnd = Math.min(currStart + currSize, prevStart + prevSize);
+        const overlapSize = overlapEnd - overlapStart;
+
+        if (overlapSize <= 1.2) {
+          triggerGameOver(curr);
+          return;
+        }
+
+        // Valid cut
+        perfectStreak = 0;
+        const placed = {
+          x: axis === "x" ? overlapStart : prev.x,
+          z: axis === "z" ? overlapStart : prev.z,
+          w: axis === "x" ? overlapSize : prev.w,
+          d: axis === "z" ? overlapSize : prev.d,
+          y: curr.y,
+          h: curr.h,
+          colors: curr.colors
+        };
+        blocks.push(placed);
+
+        // Spawn falling overhang piece
+        const cutSize = Math.abs(delta);
+        const isBehind = delta < 0;
+        const cutPiece = {
+          x: axis === "x" ? (delta > 0 ? prev.x + prev.w : curr.x) : prev.x,
+          z: axis === "z" ? (delta > 0 ? prev.z + prev.d : curr.z) : prev.z,
+          w: axis === "x" ? cutSize : prev.w,
+          d: axis === "z" ? cutSize : prev.d,
+          y: curr.y,
+          h: curr.h,
+          colors: curr.colors,
+          vx: axis === "x" ? (delta > 0 ? 44 : -44) : 0,
+          vz: axis === "z" ? (delta > 0 ? 44 : -44) : 0,
+          vy: 14,
+          alpha: 1,
+          isBehind
+        };
+        debris.push(cutPiece);
+
+        shakeTime = 0.08;
+        shakeIntensity = 2.2;
+        score += 1;
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem(STORAGE_KEY, String(bestScore));
+        }
+
+        playPlaceSound();
+        updateHUD(false);
+        spawnNextBlock();
+      }
+
+      function startGame() {
+        ensureAudio();
+        resetTower();
+        state = "playing";
+        overlayEl.classList.add("hidden");
+        spawnNextBlock();
+      }
+
+      // Main loop
+      function update(dt) {
+        // Move active slab
+        if (state === "playing" && activeBlock) {
+          const b = activeBlock;
+          const step = b.speed * dt * b.dir;
+          if (b.axis === "x") {
+            b.x += step;
+            if (b.x >= b.maxPos) {
+              b.x = b.maxPos;
+              b.dir = -1;
+            } else if (b.x <= b.minPos) {
+              b.x = b.minPos;
+              b.dir = 1;
+            }
+          } else {
+            b.z += step;
+            if (b.z >= b.maxPos) {
+              b.z = b.maxPos;
+              b.dir = -1;
+            } else if (b.z <= b.minPos) {
+              b.z = b.minPos;
+              b.dir = 1;
+            }
+          }
+        }
+
+        // Smooth camera follow
+        const camLerp = 1 - Math.exp(-6.5 * dt);
+        camY += (targetCamY - camY) * camLerp;
+        camZoom += (targetCamZoom - camZoom) * camLerp;
+
+        // Shake decay
+        if (shakeTime > 0) {
+          shakeTime = Math.max(0, shakeTime - dt);
+        }
+
+        // Update falling debris
+        for (let i = debris.length - 1; i >= 0; i--) {
+          const d = debris[i];
+          d.vy -= 760 * dt;
+          d.y += d.vy * dt;
+          d.x += d.vx * dt;
+          d.z += d.vz * dt;
+          d.alpha -= 1.05 * dt;
+          if (d.alpha <= 0) {
+            debris.splice(i, 1);
+          }
+        }
+
+        // Update ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].progress += dt * 2.2;
+          if (ripples[i].progress >= 1) {
+            ripples.splice(i, 1);
+          }
+        }
+      }
+
+      function drawBackground(timeSec) {
+        const grad = ctx.createRadialGradient(
+          width * 0.5, height * 0.25, 40,
+          width * 0.5, height * 0.55, Math.max(width, height) * 0.85
+        );
+        const shift = Math.min(score * 0.5, 22);
+        grad.addColorStop(0, `hsl(${252 - shift}, 22%, 11%)`);
+        grad.addColorStop(0.55, "#0d0c14");
+        grad.addColorStop(1, "#07070b");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle starfield drifting very slowly downward as tower climbs
+        const parallax = camY * 0.14;
+        for (const s of stars) {
+          const sy = ((s.y + parallax) % height + height) % height;
+          const alpha = s.a * (0.65 + 0.35 * Math.sin(timeSec * s.speed + s.twinkle));
+          ctx.fillStyle = `rgba(243, 234, 210, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+        lastTime = now;
+
+        update(dt);
+        drawBackground(now * 0.001);
+
+        // 1. Debris behind tower
+        for (const d of debris) {
+          if (d.isBehind) drawPrism(d, Math.max(0, d.alpha));
+        }
+
+        // 2. Stacked tower blocks (pedestal -> top)
+        for (let i = 0; i < blocks.length; i++) {
+          drawPrism(blocks[i], 1);
+        }
+
+        // 3. Active sliding block
+        if (activeBlock) {
+          drawPrism(activeBlock, 1);
+        }
+
+        // 4. Perfect pulse rings
+        for (const r of ripples) {
+          drawRipple(r);
+        }
+
+        // 5. Debris in front of tower
+        for (const d of debris) {
+          if (!d.isBehind) drawPrism(d, Math.max(0, d.alpha));
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // Input handlers
+      function handlePrimaryAction(e) {
+        if (e && e.target && e.target.closest("button")) return;
+        if (state === "playing") {
+          dropBlock();
+        } else if (state === "idle") {
+          startGame();
+        } else if (state === "gameover" && performance.now() >= canRestartAt) {
+          startGame();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        handlePrimaryAction(e);
+      });
+
+      startBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+
+      restartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+        if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowDown") {
+          e.preventDefault();
+          handlePrimaryAction();
+        } else if ((e.code === "KeyR") && state === "gameover") {
+          e.preventDefault();
+          startGame();
+        } else if (e.code === "KeyM") {
+          toggleSound();
+        }
+      });
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        soundLabel.textContent = soundEnabled ? "Ses Açık" : "Sessiz";
+        soundIcon.textContent = soundEnabled ? "♪" : "×";
+        if (soundEnabled) ensureAudio();
+      }
+
+      soundToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSound();
+      });
+
+      window.addEventListener("resize", resize);
+
+      // Boot
+      resize();
+      bestEl.textContent = String(bestScore);
+      resetTower();
+      lastTime = performance.now();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
