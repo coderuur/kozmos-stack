@@ -217,6 +217,12 @@
 
     .overlay.hidden {
       opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .overlay.hidden .card,
+    .overlay.hidden button {
       pointer-events: none;
     }
 
@@ -1065,7 +1071,12 @@
         resetTower();
         state = "playing";
         canvas.style.cursor = "pointer";
+        startCard.style.display = "none";
+        gameOverCard.style.display = "none";
         overlayEl.classList.add("hidden");
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
         spawnNextBlock();
       }
 
@@ -1206,11 +1217,13 @@
 
       startBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (state !== "idle") return;
         startGame();
       });
 
       restartBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (state !== "gameover") return;
         startGame();
       });
 

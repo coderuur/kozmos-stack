@@ -31,3 +31,4 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D i
 | `v1.0.1-desktop-icon` | Özel altın izometrik masaüstü ikonu ve SVG favicon |
 | `v1.0.2-security-hardening` | Sıkı CSP, güvenli `localStorage` doğrulaması, yeni rekor düzeltmesi ve `.gitignore` sertleştirmesi |
 | `v1.0.3-no-canvas-reset` | Oyun bitince kule/canvas üzerine tıklamanın oyunu sıfırlaması kapatıldı (yeniden başlatma yalnızca Tekrar Oyna butonu veya klavye ile) |
+| `v1.0.4-fix-hidden-overlay-click` | Gizli başlangıç/oyun sonu kartının `pointer-events: auto` nedeniyle oyun sırasında kule üzerine tıklanınca sıfırlamaya yol açan hatası giderildi |
