@@ -3,22 +3,26 @@
 Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3D izometrik Stack** oyunu.
 
 ## Özellikler
-- **3 Oyun Modu:** *Klasik (1×)* · *Turbo (yüksek hız, 2× skor)* · *Zen (sabit sakin tempo)*.
-- **4 Açılabilir Blok Dokusu (Skin):** *Obsidyen* (açık), *Cam Prizma* (Rekor 8+), *Mermer* (Rekor 18+), *Altın Varak* (Rekor 30+).
+- **4 Oyun Modu:** *Klasik (1×)* · *Turbo (yüksek hız, 2× skor)* · *60s Sprint (zaman yarışı, her kusursuz +1.5s ekler)* · *Zen (sabit sakin tempo)*.
+- **6 Açılabilir 3D UV Blok Dokusu (Skin):** *Obsidyen* (açık), *Cam Prizma* (Rekor 8+), *Karbon* (Rekor 12+), *Mermer* (Rekor 18+), *Yeşim* (Rekor 24+), *Altın Varak* (Rekor 30+).
+- **Taktil Fizik & Akış (Flow) Durumu:** Blok inişinde yaylı esneme, mikro kamera darbesi, 3D takla atarak düşen kesik parçalar, tam hizada altın parıltı göstergesi, yüzen skor bildirimleri ve 5×+ kusursuz seride aktifleşen *Akış* modu.
+- **Yaşayan İrtifa Gökyüzü & Mevsimsel Yılbaşı Teması:** Yükseldikçe geride kalan dağ silueti, süzülen yüksek irtifa bulutları, yoğunlaşan yıldız alanı, kayan yıldızlar ve 25 Aralık 2026 – 8 Ocak 2027 arası kar yağışı + kart/kule kar birikintisi.
+- **8 Kalıcı Başarım:** Oyun içinde anlık bildirim ve çelesta tınısıyla açılır; *Sıralama → Başarımlar* sekmesinden takip edilir.
 - **3 Canlı Renk Teması:** *Kozmos* · *Şafak* · *Buzul* (`T` tuşuyla anlık değiştirilebilir).
 - **Kozmik Olaylar (Her 10 Katta 1):** *Altın Blok (+2 bonus & genişleme)* · *Kozmik Rüzgar (dalgalı hız)* · *Karanlık Madde (siluet blok)*.
-- **Kıl Payı Kurtarış ("Son Anda!"):** İnce kenarda tutturulduğunda anlık slow-motion ve özel ses efekti.
-- **Günlük Görev & Taç (`♛`):** Her gün otomatik yenilenen hedef.
-- **360° Kule İnceleme:** Oyun bittiğinde kulenin önü tamamen açık çerçevelenir; mouse/parmakla sürükleyip 360° çevrilebilir.
+- **Kıl Payı Kurtarış ("Son anda"):** İnce kenarda tutturulduğunda anlık slow-motion ve özel ses efekti.
+- **Günlük Görev & Taç:** Her gün otomatik yenilenen hedef.
+- **360° + Dikey Gezinme + Zoom Kule İnceleme:** Oyun bittiğinde kulenin önü tamamen açık çerçevelenir; yatay sürükleyerek 360° çevrilebilir, dikey sürükleyerek kule boyunca gezilebilir ve tekerlekle yakınlaştırılabilir.
 - **Fotoğrafını Çek (1080×1920 PNG):** Kurduğun kulenin, katmanının ve skorunun dikey paylaşım fotoğrafını tek tıkla indir.
-- **Kozmos Noktürn Ambiyans & Pentatonik Sentezleyici:** Web Audio API ile sıfır harici ses dosyası.
-- **Global Kozmos & Kişisel En İyi 10 Sıralaması:** Kozmos FastAPI backend'i ile güvenli liderlik tablosu + çevrimdışı yerel sıralama.
+- **4 Akorlu Adaptif Kozmos Noktürn & Pentatonik Sentezleyici:** Web Audio API ile sıfır harici ses dosyası; irtifa yükseldikçe ve *Akış* moduna geçildikçe armoni ile çelesta tınıları canlanır.
+- **Otomatik Kayıtlı Global & Yerel Sıralama:** Her oyun sonunda skor otomatik kaydedilir; Kozmos FastAPI backend'i ile güvenli global liderlik tablosu + çevrimdışı kişisel en iyi 10 kaydı.
 
 ## Kontroller
 | Tuş / Aksiyon | İşlev |
 | :--- | :--- |
 | `Space` / `Enter` / `↓` / Tıkla | Bloğu bırak / Oyunu başlat |
-| Sürükle (Oyun Sonu) | Kuleyi 360° çevir |
+| Sürükle / Tekerlek (Oyun Sonu) | Kuleyi 360° çevir, dikey kaydır, yakınlaştır |
+| `Esc` | Ana menüye dön veya Sıralama penceresini kapat |
 | `R` | Oyun bitince hızlı yeniden başlat |
 | `T` | Renk temasını değiştir |
 | `M` | Ses ve ambiyans müziğini aç / kapat |
@@ -31,6 +35,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 ## GitHub Değişim Noktaları (Checkpoint Tags)
 | Etiket | Özet |
 | :--- | :--- |
+| `v3.0.0-apex-edition` | Üst seviye v3.0 güncellemesi: `60s` Sprint modu (+1.5s kusursuz bonusu), yaylı iniş fiziği & 3D takla atan kesik parçalar, 5×+ Akış (Flow) modu, Karbon & Yeşim 3D UV dokuları (toplam 6), 8 kalıcı Başarım, yaşayan irtifa gökyüzü (dağ silueti, bulutlar, kayan yıldızlar), 4 akorlu adaptif Kozmos Noktürn, isabet (%) göstergesi ve dikey gezinme + tekerlek zoom destekli 360° inceleme |
 | `v2.0.0-full-cosmic-edition` | 3 oyun modu, 4 açılabilir doku, her 10 katta Kozmik Olaylar, Son Anda slow-mo, Günlük Görev, 360° kule döndürme, 1080×1920 Story PNG, Kozmos Noktürn ambiyans müziği ve Global/Yerel Sıralama Tablosu |
 | `v2.0.1-procedural-luxury-materials` | Üstteki 360° sürükleme ipucu bandı kaldırıldı; tüm 4 blok dokusu (Calacatta Altın Mermer, iç derinlikli Cam Prizma, fırçalanmış Altın Varak külçe çerçevesi ve saten Obsidyen taş dokusu + önizleme şeritleri) prosedürel dokularla yenilendi |
 | `v2.0.2-main-menu-navigation` | Üst HUD, oyun sonu kartı ve `Esc` tuşundan tek tıkla Ana Menüye dönüş (`goToMainMenu`) ve ana menüde seçilen blok dokusunun canlı dönen 3 katlı 3D önizlemesi eklendi |

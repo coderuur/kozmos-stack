@@ -9,7 +9,6 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a12'/%3E%3Cpolygon points='32,34 52,44 32,54 12,44' fill='%23785c24'/%3E%3Cpolygon points='32,24 50,33 32,42 14,33' fill='%23b58c32'/%3E%3Cpolygon points='32,12 48,20 32,28 16,20' fill='%23f0d27a'/%3E%3C/svg%3E" />
   <style>
     :root {
-      /* One warm-obsidian neutral ramp + single brass accent */
       --bg-canvas: #0b0a10;
       --surface-1: #14131b;
       --surface-2: #1c1a25;
@@ -193,6 +192,16 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .hud-stat.is-timer {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .hud-stat.is-urgent {
+      border-color: rgba(226, 137, 137, 0.55);
+      color: var(--danger);
+    }
+
     .hud-stat-label {
       color: var(--text-muted);
       font-weight: 400;
@@ -231,7 +240,7 @@
       background: var(--accent);
     }
 
-    /* Center Score Display — Solid Ink, Zero Gradient Text, Zero Overlap */
+    /* Center Score Display */
     .score-stage {
       position: fixed;
       top: clamp(64px, 9vh, 96px);
@@ -346,7 +355,7 @@
     }
 
     .overlay.overlay-start .card {
-      width: min(316px, 100%);
+      width: min(328px, 100%);
       padding: 16px;
     }
 
@@ -397,7 +406,7 @@
       }
 
       .overlay.overlay-start .card {
-        width: 308px;
+        width: 316px;
       }
     }
 
@@ -463,7 +472,7 @@
       }
 
       .overlay.overlay-gameover .card {
-        width: 360px;
+        width: 356px;
       }
     }
 
@@ -557,32 +566,33 @@
 
     .seg-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
     .seg-row.skins {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .seg-btn {
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: var(--radius-control);
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
     }
 
     .seg-btn small {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 400;
       color: var(--text-muted);
     }
@@ -608,27 +618,29 @@
     }
 
     .skin-swatch {
-      width: 24px;
+      width: 22px;
       height: 6px;
       border-radius: 3px;
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .swatch-obsidian { background: #6b5e85; }
-    .swatch-prism { background: #8cc5e8; }
-    .swatch-marble { background: #e8e2d6; }
+    .swatch-prism    { background: #8cc5e8; }
+    .swatch-carbon   { background: #363942; }
+    .swatch-marble   { background: #e8e2d6; }
+    .swatch-jade     { background: #3c9b78; }
     .swatch-goldleaf { background: #d4ab4e; }
 
-    /* Stats Row (Clean numbers, tabular-nums, zero fluff) */
+    /* Stats Row */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .stat-box {
-      padding: 10px 12px;
+      padding: 10px 10px;
       border-radius: var(--radius-control);
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -652,23 +664,15 @@
       color: var(--accent);
     }
 
-    /* Score Submit Row */
-    .submit-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
     .name-input {
-      flex: 1;
-      min-width: 0;
+      width: 100%;
       height: 36px;
       padding: 0 12px;
       border-radius: var(--radius-control);
       border: 1px solid var(--border);
       background: var(--bg-canvas);
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: text;
       pointer-events: auto;
       position: relative;
@@ -686,30 +690,6 @@
       border-color: var(--border-strong);
     }
 
-    .btn-save {
-      height: 36px;
-      padding: 0 12px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text-primary);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
-    }
-
-    .btn-save:hover:not(:disabled) {
-      background: var(--surface-3);
-      border-color: var(--accent-border);
-    }
-
-    .btn-save:disabled {
-      opacity: 0.48;
-      cursor: default;
-    }
-
     .submit-msg {
       min-height: 16px;
       font-size: 12px;
@@ -725,7 +705,7 @@
       color: var(--danger);
     }
 
-    /* Buttons — Unslop Dark Theme Primary (Off-white with dark ink) + Quiet Secondary */
+    /* Buttons */
     .action-stack {
       display: flex;
       flex-direction: column;
@@ -809,7 +789,7 @@
       margin: 0 2px;
     }
 
-    /* Leaderboard Modal */
+    /* Leaderboard & Achievements Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -832,8 +812,8 @@
     }
 
     .modal-panel {
-      width: min(400px, 100%);
-      max-height: min(82vh, 540px);
+      width: min(420px, 100%);
+      max-height: min(82vh, 560px);
       display: flex;
       flex-direction: column;
       border-radius: var(--radius-panel);
@@ -879,8 +859,8 @@
 
     .modal-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       padding: 12px 16px 8px;
     }
 
@@ -890,7 +870,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-height: 180px;
+      min-height: 200px;
     }
 
     .lb-row {
@@ -905,9 +885,14 @@
       font-size: 13px;
     }
 
-    .lb-row.top1 {
+    .lb-row.top1,
+    .lb-row.ach-done {
       border-color: var(--accent-border);
       background: var(--surface-3);
+    }
+
+    .lb-row.ach-locked {
+      opacity: 0.52;
     }
 
     .lb-left {
@@ -949,9 +934,11 @@
       font-weight: 500;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    .lb-row.top1 .lb-score {
+    .lb-row.top1 .lb-score,
+    .lb-row.ach-done .lb-score {
       color: var(--accent);
     }
 
@@ -1000,6 +987,11 @@
     </div>
 
     <div class="hud-actions">
+      <div id="sprintTimerPill" class="hud-stat is-timer" style="display: none;" title="Kalan süre">
+        <span class="hud-stat-label">Süre</span>
+        <span id="sprintTimerVal">60.0</span>
+      </div>
+
       <button id="menuBtn" class="hud-btn" type="button" style="display: none;" aria-label="Ana menüye dön">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
         <span>Ana menü</span>
@@ -1010,7 +1002,7 @@
         <span id="bestScore">0</span>
       </div>
 
-      <button id="lbOpenBtn" class="hud-btn" type="button" aria-label="Sıralama tablosunu aç">
+      <button id="lbOpenBtn" class="hud-btn" type="button" aria-label="Sıralama ve başarımları aç">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>
         <span>Sıralama</span>
       </button>
@@ -1052,7 +1044,7 @@
         <h1 class="card-title">Kozmos Kulesi</h1>
         <span id="seasonBadge" class="card-meta">Denge oyunu</span>
       </div>
-      <p class="card-desc">Kayan blokları tam hizada bırak. Üst üste 5 kusursuz hizalama bloğu genişletir.</p>
+      <p class="card-desc">Kayan blokları tam hizada bırak. Üst üste 5 kusursuz hizalama bloğu genişletir ve Akış modunu açar.</p>
 
       <div id="dailyBox" class="daily-box">
         <div class="daily-text">
@@ -1070,6 +1062,7 @@
         <div class="seg-row" id="modeSelector">
           <button type="button" class="seg-btn active" data-mode="classic">Klasik<small>1× skor</small></button>
           <button type="button" class="seg-btn" data-mode="turbo">Turbo<small>2× skor</small></button>
+          <button type="button" class="seg-btn" data-mode="sprint">60s<small>+1.5s seri</small></button>
           <button type="button" class="seg-btn" data-mode="zen">Zen<small>Sabit hız</small></button>
         </div>
       </div>
@@ -1082,7 +1075,9 @@
         <div class="seg-row skins" id="skinSelector">
           <button type="button" class="seg-btn active" data-skin="obsidian"><span class="skin-swatch swatch-obsidian" aria-hidden="true"></span>Obsidyen<small>Seçili</small></button>
           <button type="button" class="seg-btn" data-skin="prism"><span class="skin-swatch swatch-prism" aria-hidden="true"></span>Prizma<small>Rekor 8+</small></button>
+          <button type="button" class="seg-btn" data-skin="carbon"><span class="skin-swatch swatch-carbon" aria-hidden="true"></span>Karbon<small>Rekor 12+</small></button>
           <button type="button" class="seg-btn" data-skin="marble"><span class="skin-swatch swatch-marble" aria-hidden="true"></span>Mermer<small>Rekor 18+</small></button>
+          <button type="button" class="seg-btn" data-skin="jade"><span class="skin-swatch swatch-jade" aria-hidden="true"></span>Yeşim<small>Rekor 24+</small></button>
           <button type="button" class="seg-btn" data-skin="goldleaf"><span class="skin-swatch swatch-goldleaf" aria-hidden="true"></span>Altın<small>Rekor 30+</small></button>
         </div>
       </div>
@@ -1092,7 +1087,7 @@
           <span>Mahlas</span>
           <span>Otomatik kaydedilir</span>
         </div>
-        <input id="playerNameInput" class="name-input" type="text" maxlength="20" placeholder="Adın veya mahlasın" autocomplete="nickname" style="width: 100%;" />
+        <input id="playerNameInput" class="name-input" type="text" maxlength="20" placeholder="Adın veya mahlasın" autocomplete="nickname" />
       </div>
 
       <button id="startBtn" class="btn-primary" type="button">Kuleyi başlat</button>
@@ -1127,8 +1122,8 @@
           <div id="statCombo" class="stat-val">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Kusursuz</div>
-          <div id="statPerfects" class="stat-val">0</div>
+          <div class="stat-label">İsabet</div>
+          <div id="statAccuracy" class="stat-val">%0</div>
         </div>
       </div>
 
@@ -1148,13 +1143,13 @@
         </div>
       </div>
       <div class="hint-line">
-        <span class="kbd">Space</span> veya <span class="kbd">R</span> tekrar · <span class="kbd">Esc</span> ana menü
+        <span class="kbd">Space</span> tekrar · <span class="kbd">Esc</span> ana menü · Sürükle/tekerlek incele
       </div>
     </div>
   </div>
 
-  <!-- Leaderboard Modal -->
-  <div id="lbModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kozmos sıralaması">
+  <!-- Leaderboard & Achievements Modal -->
+  <div id="lbModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kozmos sıralaması ve başarımlar">
     <div class="modal-panel">
       <div class="modal-head">
         <div class="modal-title">Kozmos sıralaması</div>
@@ -1163,8 +1158,9 @@
         </button>
       </div>
       <div class="modal-tabs">
-        <button id="lbTabGlobal" class="seg-btn active" type="button">Global Kozmos</button>
-        <button id="lbTabLocal" class="seg-btn" type="button">Kişisel en iyi 10</button>
+        <button id="lbTabGlobal" class="seg-btn active" type="button">Global</button>
+        <button id="lbTabLocal" class="seg-btn" type="button">Kişisel 10</button>
+        <button id="lbTabAch" class="seg-btn" type="button">Başarımlar</button>
       </div>
       <div id="lbList" class="lb-list"></div>
     </div>
@@ -1187,6 +1183,8 @@
       const rankNameEl = document.getElementById("rankName");
       const rankBarFill = document.getElementById("rankBarFill");
       const dailyCrown = document.getElementById("dailyCrown");
+      const sprintTimerPill = document.getElementById("sprintTimerPill");
+      const sprintTimerVal = document.getElementById("sprintTimerVal");
 
       const overlayEl = document.getElementById("overlay");
       const startCard = document.getElementById("startCard");
@@ -1204,7 +1202,7 @@
       const overQuote = document.getElementById("overQuote");
       const statScore = document.getElementById("statScore");
       const statCombo = document.getElementById("statCombo");
-      const statPerfects = document.getElementById("statPerfects");
+      const statAccuracy = document.getElementById("statAccuracy");
       const playerNameInput = document.getElementById("playerNameInput");
       const submitMsg = document.getElementById("submitMsg");
       const seasonBadge = document.getElementById("seasonBadge");
@@ -1227,6 +1225,7 @@
       const lbCloseBtn = document.getElementById("lbCloseBtn");
       const lbTabGlobal = document.getElementById("lbTabGlobal");
       const lbTabLocal = document.getElementById("lbTabLocal");
+      const lbTabAch = document.getElementById("lbTabAch");
       const lbList = document.getElementById("lbList");
 
       // Kozmos Strata
@@ -1239,27 +1238,41 @@
         { min: 45, name: "Kozmos",      quote: "45 kadim görüşün zirvesine ulaştın." }
       ];
 
-      // Modes
+      // 4 Game Modes
       const MODES = {
-        classic: { id: "classic", label: "Klasik", hint: "Dengeli tempo, 1×", baseSpeed: 184, speedStep: 6.8, maxSpeed: 415, scoreMult: 1 },
-        turbo:   { id: "turbo",   label: "Turbo",  hint: "Yüksek hız, 2× skor", baseSpeed: 248, speedStep: 8.6, maxSpeed: 505, scoreMult: 2 },
-        zen:     { id: "zen",     label: "Zen",    hint: "Sabit sakin hız", baseSpeed: 178, speedStep: 0,   maxSpeed: 178, scoreMult: 1 }
+        classic: { id: "classic", label: "Klasik", hint: "Dengeli tempo, 1×",       baseSpeed: 184, speedStep: 6.8, maxSpeed: 415, scoreMult: 1, apiMode: "classic" },
+        turbo:   { id: "turbo",   label: "Turbo",  hint: "Yüksek hız, 2× skor",     baseSpeed: 248, speedStep: 8.6, maxSpeed: 505, scoreMult: 2, apiMode: "turbo" },
+        sprint:  { id: "sprint",  label: "60s",    hint: "60 sn yarış, kusursuz +1.5s", baseSpeed: 214, speedStep: 6.2, maxSpeed: 440, scoreMult: 1, apiMode: "classic" },
+        zen:     { id: "zen",     label: "Zen",    hint: "Sabit sakin hız",         baseSpeed: 178, speedStep: 0,   maxSpeed: 178, scoreMult: 1, apiMode: "zen" }
       };
 
-      // Unlockable Skins
+      // 6 Unlockable 3D UV Architectural Materials
       const SKINS = [
-        { id: "obsidian", label: "Obsidyen", req: 0 },
-        { id: "prism",    label: "Cam Prizma", req: 8 },
-        { id: "marble",   label: "Mermer", req: 18 },
+        { id: "obsidian", label: "Obsidyen",    req: 0 },
+        { id: "prism",    label: "Cam Prizma",  req: 8 },
+        { id: "carbon",   label: "Karbon",      req: 12 },
+        { id: "marble",   label: "Mermer",      req: 18 },
+        { id: "jade",     label: "Yeşim",       req: 24 },
         { id: "goldleaf", label: "Altın Varak", req: 30 }
       ];
 
-      // 2-Week Seasonal Christmas / Yılbaşı Window (25 Aralık 2026 – 8 Ocak 2027)
+      // 8 Permanent Achievements
+      const ACHIEVEMENTS = [
+        { id: "first10",   title: "İlk kıvılcım",    desc: "Tek oyunda 10 yüksekliğe ulaş",        check: (c) => c.score >= 10 },
+        { id: "flow5",     title: "Akış hâli",       desc: "Üst üste 5 kusursuz hizalama yap",     check: (c) => c.maxStreak >= 5 },
+        { id: "master10",  title: "Usta mimar",      desc: "Üst üste 10 kusursuz hizalama yap",    check: (c) => c.maxStreak >= 10 },
+        { id: "clutch2",   title: "Kıl payı",        desc: "Tek oyunda 2 kez Son anda kurtarışı",  check: (c) => c.clutchCount >= 2 },
+        { id: "goldhit",   title: "Altın avcısı",    desc: "Bir Altın bloğu kusursuz yerleştir",   check: (c) => c.goldPerfect },
+        { id: "sprint25",  title: "Zaman bükücü",    desc: "60s modunda 25+ skora ulaş",           check: (c) => c.mode === "sprint" && c.score >= 25 },
+        { id: "winter15",  title: "Kış mimarı",      desc: "Yılbaşı temasında 15+ yüksekliğe çık", check: (c) => c.isWinter && c.score >= 15 },
+        { id: "kozmos45",  title: "Kozmos zirvesi",  desc: "45. kata (Kozmos Katmanı) ulaş",       check: (c) => c.score >= 45 }
+      ];
+
+      // 2-Week Seasonal Christmas Window (25 Aralık 2026 – 8 Ocak 2027)
       const CHRISTMAS_START = new Date(2026, 11, 25, 0, 0, 0).getTime();
       const CHRISTMAS_END = new Date(2027, 0, 8, 23, 59, 59).getTime();
       const IS_CHRISTMAS_SEASON = Date.now() >= CHRISTMAS_START && Date.now() <= CHRISTMAS_END;
 
-      // Quiet, grounded observatory sky palettes — color lives in the tower, not noisy background blobs
       const THEMES = [
         ...(IS_CHRISTMAS_SEASON
           ? [{
@@ -1268,12 +1281,12 @@
               dot: "#c94b4b",
               isWinter: true,
               festivePalette: [
-                { h: 154, s: 42 }, // Nordic evergreen pine
-                { h: 352, s: 56 }, // Cranberry crimson
-                { h: 42,  s: 66 }, // Champagne gold
-                { h: 158, s: 34 }, // Deep spruce
-                { h: 356, s: 50 }, // Mulled berry
-                { h: 204, s: 24 }  // Winter frost ivory
+                { h: 154, s: 42 },
+                { h: 352, s: 56 },
+                { h: 42,  s: 66 },
+                { h: 158, s: 34 },
+                { h: 356, s: 50 },
+                { h: 204, s: 24 }
               ],
               hueStart: 154,
               hueStep: 0,
@@ -1328,12 +1341,12 @@
 
       // Daily Challenges
       const DAILY_CHALLENGES = [
-        { id: "stoa",     text: "Stoa katmanına (5+ puan) ulaş",         check: (ctx) => ctx.score >= 5 },
-        { id: "streak4",  text: "Üst üste 4 kusursuz hizalama yap",      check: (ctx) => ctx.maxStreak >= 4 },
-        { id: "panteon",  text: "Panteon katmanına (12+ puan) ulaş",     check: (ctx) => ctx.score >= 12 },
-        { id: "turbo10",  text: "Turbo modda en az 10 puana ulaş",       check: (ctx) => ctx.mode === "turbo" && ctx.score >= 10 },
-        { id: "expand",   text: "5× seriyle bloğu genişlet",             check: (ctx) => ctx.didExpand },
-        { id: "height16", text: "Tek oyunda 16 yüksekliğe ulaş",         check: (ctx) => ctx.score >= 16 }
+        { id: "stoa",     text: "Stoa katmanına (5+ puan) ulaş",       check: (c) => c.score >= 5 },
+        { id: "streak4",  text: "Üst üste 4 kusursuz hizalama yap",    check: (c) => c.maxStreak >= 4 },
+        { id: "panteon",  text: "Panteon katmanına (12+ puan) ulaş",   check: (c) => c.score >= 12 },
+        { id: "turbo10",  text: "Turbo modda en az 10 puana ulaş",     check: (c) => c.mode === "turbo" && c.score >= 10 },
+        { id: "expand",   text: "5× seriyle bloğu genişlet",           check: (c) => c.didExpand },
+        { id: "height16", text: "Tek oyunda 16 yüksekliğe ulaş",       check: (c) => c.score >= 16 }
       ];
 
       function getTodayKey() {
@@ -1380,6 +1393,7 @@
         mode: "kozmos_stack_mode_v1",
         skin: "kozmos_stack_skin_v1",
         dailyDone: "kozmos_stack_daily_done_v1",
+        achievements: "kozmos_stack_ach_v1",
         localRuns: "kozmos_stack_local_runs_v1",
         playerName: "kozmos_stack_player_v1",
         apiOrigin: "kozmos_stack_api_origin_v1"
@@ -1397,9 +1411,7 @@
       function safeSet(key, val) {
         try {
           localStorage.setItem(key, String(val));
-        } catch {
-          // Ignore storage restrictions
-        }
+        } catch {}
       }
 
       function readBestScore() {
@@ -1410,6 +1422,19 @@
       function saveBestScore(val) {
         if (!Number.isSafeInteger(val) || val < 0 || val > MAX_SAFE_SCORE) return;
         safeSet(STORAGE.best, String(val));
+      }
+
+      function readAchievements() {
+        try {
+          const arr = JSON.parse(safeGet(STORAGE.achievements, "[]"));
+          return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveAchievements(set) {
+        safeSet(STORAGE.achievements, JSON.stringify(Array.from(set)));
       }
 
       function isAllowedApiOrigin(urlStr) {
@@ -1483,8 +1508,8 @@
       const apiOrigin = resolveApiOrigin();
       const daily = getDailyChallenge();
       let dailyCompleted = safeGet(STORAGE.dailyDone, "") === daily.key;
+      const unlockedAch = readAchievements();
 
-      // During the 2-week Christmas season, default once to the Yılbaşı theme unless user switches
       let initialThemeId = safeGet(STORAGE.theme, IS_CHRISTMAS_SEASON ? "christmas" : "kozmos");
       if (IS_CHRISTMAS_SEASON && !safeGet(STORAGE.christmasInit, "")) {
         initialThemeId = "christmas";
@@ -1504,11 +1529,17 @@
       let debris = [];
       let ripples = [];
       let particles = [];
+      let floatingTexts = [];
       let windLines = [];
       let stars = [];
+      let clouds = [];
+      let shootingStars = [];
       let snowflakes = [];
 
       let score = 0;
+      let totalDrops = 0;
+      let clutchCount = 0;
+      let goldPerfectHit = false;
       let achievedNewBest = false;
       let perfectStreak = 0;
       let maxStreak = 0;
@@ -1517,14 +1548,17 @@
       let lastStratumName = STRATA[0].name;
       let runStartedAt = 0;
       let runDurationMs = 0;
+      let sprintRemaining = 60;
+      let lastSprintTickSec = 60;
       let scoreSubmitted = false;
 
       let windRemaining = 0;
       let darkRemaining = 0;
       let eventTimer = null;
       let toastTimer = null;
+      let nextShootAt = 4000;
 
-      // Camera, Slow-mo & 360° Orbit
+      // Camera, Juice, Slow-mo & 360° Inspect
       let camY = 0;
       let targetCamY = 0;
       let camZoom = 1;
@@ -1533,10 +1567,12 @@
       let targetOriginX = 0.5;
       let camOriginY = 0.27;
       let targetOriginY = 0.27;
+      let camBumpY = 0;
       let orbitAngle = 0;
       let orbitVelocity = 0;
       let isDraggingOrbit = false;
       let dragLastX = 0;
+      let dragLastY = 0;
       let autoSpinPausedUntil = 0;
 
       let timeScale = 1;
@@ -1547,10 +1583,21 @@
       let activeLbTab = apiOrigin ? "global" : "local";
       let currentRunId = 0;
 
-      // Audio (Web Audio API synth + Kozmos Nocturne Ambient Pad)
+      // Adaptive Web Audio Engine (Kozmos Noktürn 4-Chord Progression + Flow Filter + Arpeggio)
       let audioCtx = null;
       let soundEnabled = true;
       let ambientNodes = null;
+      let chordStep = 0;
+      let lastChordSwitch = 0;
+      let lastArpNote = 0;
+
+      // Dm9 -> Bbmaj7 -> Fmaj7 -> Csus2
+      const AMBIENT_CHORDS = [
+        [146.83, 220.00, 174.61],
+        [116.54, 174.61, 220.00],
+        [174.61, 220.00, 261.63],
+        [130.81, 196.00, 293.66]
+      ];
 
       const SCALE_FREQS = [
         293.66, 329.63, 349.23, 440.00, 466.16, 523.25,
@@ -1593,20 +1640,20 @@
           oscA.type = "sine";
           oscB.type = "triangle";
           oscC.type = "sine";
-          oscA.frequency.setValueAtTime(146.83, ac.currentTime);
-          oscB.frequency.setValueAtTime(220.00, ac.currentTime);
-          oscC.frequency.setValueAtTime(174.61, ac.currentTime);
+          oscA.frequency.setValueAtTime(AMBIENT_CHORDS[0][0], ac.currentTime);
+          oscB.frequency.setValueAtTime(AMBIENT_CHORDS[0][1], ac.currentTime);
+          oscC.frequency.setValueAtTime(AMBIENT_CHORDS[0][2], ac.currentTime);
           oscB.detune.setValueAtTime(4, ac.currentTime);
           oscC.detune.setValueAtTime(-5, ac.currentTime);
 
           const gA = ac.createGain(); gA.gain.value = 0.55;
-          const gB = ac.createGain(); gB.gain.value = 0.22;
+          const gB = ac.createGain(); gB.gain.value = 0.2;
           const gC = ac.createGain(); gC.gain.value = 0.25;
 
           const lfo = ac.createOscillator();
           const lfoGain = ac.createGain();
           lfo.frequency.setValueAtTime(0.14, ac.currentTime);
-          lfoGain.gain.setValueAtTime(120, ac.currentTime);
+          lfoGain.gain.setValueAtTime(110, ac.currentTime);
           lfo.connect(lfoGain);
           lfoGain.connect(filter.frequency);
 
@@ -1622,6 +1669,43 @@
         ambientNodes.master.gain.setTargetAtTime(Math.max(0.0001, level), ac.currentTime, 0.55);
       }
 
+      function tickAdaptiveAudio(nowMs) {
+        if (!soundEnabled || !ambientNodes || !audioCtx || state !== "playing") return;
+        const now = audioCtx.currentTime;
+
+        // Open filter warmly during Flow state (5+ streak)
+        const targetCutoff = perfectStreak >= EXPAND_STREAK ? 920 : 420 + Math.min(260, score * 6);
+        ambientNodes.filter.frequency.setTargetAtTime(targetCutoff, now, 0.6);
+
+        // Morph harmonic chord every 8.5 seconds
+        if (nowMs - lastChordSwitch > 8500) {
+          lastChordSwitch = nowMs;
+          chordStep = (chordStep + 1) % AMBIENT_CHORDS.length;
+          const chord = AMBIENT_CHORDS[chordStep];
+          ambientNodes.oscA.frequency.setTargetAtTime(chord[0], now, 1.2);
+          ambientNodes.oscB.frequency.setTargetAtTime(chord[1], now, 1.2);
+          ambientNodes.oscC.frequency.setTargetAtTime(chord[2], now, 1.2);
+        }
+
+        // Soft celesta harp pluck at higher altitudes (10+)
+        if (score >= 10 && nowMs - lastArpNote > (perfectStreak >= EXPAND_STREAK ? 1100 : 1900)) {
+          lastArpNote = nowMs;
+          const chord = AMBIENT_CHORDS[chordStep];
+          const baseF = chord[Math.floor(Math.random() * chord.length)] * (Math.random() < 0.5 ? 2 : 4);
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(baseF, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.024, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0004, now + 0.75);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.8);
+        }
+      }
+
       function playPlaceSound() {
         const ac = ensureAudio();
         if (!ac) return;
@@ -1630,7 +1714,7 @@
         const gain = ac.createGain();
         osc.type = "triangle";
         osc.frequency.setValueAtTime(185 + Math.min(score * 3.2, 130), now);
-        osc.frequency.exponentialRampToValueAtTime(92, now + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(86, now + 0.11);
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain);
@@ -1645,6 +1729,7 @@
         const now = ac.currentTime;
         const idx = Math.min(Math.max(0, streak - 1), SCALE_FREQS.length - 1);
         const freq = SCALE_FREQS[idx];
+        const inFlow = streak >= EXPAND_STREAK;
 
         const osc1 = ac.createOscillator();
         const osc2 = ac.createOscillator();
@@ -1654,14 +1739,14 @@
         osc1.type = "sine";
         osc2.type = "triangle";
         osc1.frequency.setValueAtTime(freq, now);
-        osc2.frequency.setValueAtTime(freq * (isGoldBonus ? 1.5 : 2), now);
+        osc2.frequency.setValueAtTime(freq * (isGoldBonus ? 1.5 : inFlow ? 3 : 2), now);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + (inFlow ? 0.62 : 0.48));
 
-        gain2.gain.setValueAtTime(isGoldBonus ? 0.09 : 0.045, now);
-        gain2.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+        gain2.gain.setValueAtTime(isGoldBonus || inFlow ? 0.08 : 0.045, now);
+        gain2.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
 
         osc1.connect(gain);
         osc2.connect(gain2);
@@ -1670,8 +1755,8 @@
 
         osc1.start(now);
         osc2.start(now);
-        osc1.stop(now + 0.52);
-        osc2.stop(now + 0.38);
+        osc1.stop(now + 0.65);
+        osc2.stop(now + 0.4);
       }
 
       function playClutchSound() {
@@ -1690,6 +1775,41 @@
           osc.start(now + i * 0.07);
           osc.stop(now + i * 0.07 + 0.35);
         });
+      }
+
+      function playAchievementSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [587.33, 739.99, 880].forEach((f, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.075);
+          g.gain.setValueAtTime(0.001, now + i * 0.075);
+          g.gain.linearRampToValueAtTime(0.1, now + i * 0.075 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0006, now + i * 0.075 + 0.42);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now + i * 0.075);
+          osc.stop(now + i * 0.075 + 0.45);
+        });
+      }
+
+      function playTickSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(720, now);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + 0.06);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
       }
 
       function playGameOverSound() {
@@ -1729,7 +1849,7 @@
         };
       }
 
-      // Perspective-true 3D plane bilinear UV mapper (keeps veins, bevels & facets locked to 3D faces at all 360°)
+      // Perspective-true 3D UV bilinear mapper
       function bilerp(p00, p10, p11, p01, u, v) {
         const tx = p00.x + (p10.x - p00.x) * u;
         const ty = p00.y + (p10.y - p00.y) * u;
@@ -1738,7 +1858,6 @@
         return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
       }
 
-      // Deterministic pseudo-random helper per block level
       function levelRand(level, salt) {
         const x = Math.sin((level + 1) * 127.1 + salt * 311.7) * 43758.5453;
         return x - Math.floor(x);
@@ -1774,6 +1893,37 @@
             edge: "rgba(255, 253, 248, 0.72)",
             ridge: "rgba(255, 255, 252, 0.95)",
             skin: "marble"
+          };
+        }
+
+        if (selectedSkin === "carbon") {
+          const tone = (level * 3) % 8;
+          return {
+            topA: `hsl(${222 + tone}, 12%, 28%)`,
+            topB: `hsl(${222 + tone}, 12%, 19%)`,
+            leftA: `hsl(${222 + tone}, 12%, 21%)`,
+            leftB: `hsl(${224 + tone}, 14%, 13%)`,
+            rightA: `hsl(${224 + tone}, 14%, 15%)`,
+            rightB: `hsl(${226 + tone}, 16%, 9%)`,
+            edge: "rgba(190, 204, 224, 0.34)",
+            ridge: "rgba(220, 232, 248, 0.56)",
+            skin: "carbon"
+          };
+        }
+
+        if (selectedSkin === "jade") {
+          const jh = 156 + Math.sin(level * 0.35) * 10;
+          return {
+            topA: `hsl(${jh}, 52%, 54%)`,
+            topCore: `hsl(${jh + 8}, 64%, 68%)`,
+            topB: `hsl(${jh - 6}, 48%, 36%)`,
+            leftA: `hsl(${jh}, 48%, 38%)`,
+            leftB: `hsl(${jh - 4}, 48%, 24%)`,
+            rightA: `hsl(${jh - 4}, 48%, 27%)`,
+            rightB: `hsl(${jh - 8}, 50%, 16%)`,
+            edge: "rgba(218, 194, 128, 0.58)",
+            ridge: "rgba(232, 255, 242, 0.78)",
+            skin: "jade"
           };
         }
 
@@ -1866,19 +2016,36 @@
         dailyCrown.classList.toggle("earned", dailyCompleted);
       }
 
-      function checkDailyCompletion() {
-        if (dailyCompleted) return;
-        const ok = daily.check({
+      function checkDailyAndAchievements() {
+        const checkCtx = {
           score,
           maxStreak,
           mode: selectedMode,
-          didExpand: didExpandThisRun
-        });
-        if (ok) {
+          didExpand: didExpandThisRun,
+          clutchCount,
+          goldPerfect: goldPerfectHit,
+          isWinter: Boolean(currentTheme().isWinter)
+        };
+
+        if (!dailyCompleted && daily.check(checkCtx)) {
           dailyCompleted = true;
           safeSet(STORAGE.dailyDone, daily.key);
           refreshDailyUI();
           showMilestone("Günün görevi tamamlandı");
+          playAchievementSound();
+        }
+
+        let newlyUnlocked = false;
+        for (const a of ACHIEVEMENTS) {
+          if (!unlockedAch.has(a.id) && a.check(checkCtx)) {
+            unlockedAch.add(a.id);
+            newlyUnlocked = true;
+            showMilestone(`Başarım: ${a.title}`);
+            playAchievementSound();
+          }
+        }
+        if (newlyUnlocked) {
+          saveAchievements(unlockedAch);
         }
       }
 
@@ -1893,13 +2060,26 @@
 
       function initAtmosphere() {
         stars = [];
-        const count = Math.min(84, Math.floor((width * height) / 14000));
+        const count = Math.min(110, Math.floor((width * height) / 11000));
         for (let i = 0; i < count; i++) {
           stars.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            r: Math.random() * 1.1 + 0.35,
-            a: Math.random() * 0.36 + 0.1
+            r: Math.random() * 1.15 + 0.35,
+            a: Math.random() * 0.4 + 0.1,
+            altMin: i < count * 0.6 ? 0 : 12
+          });
+        }
+
+        clouds = [];
+        for (let i = 0; i < 6; i++) {
+          clouds.push({
+            x: Math.random() * width,
+            y: height * (0.14 + Math.random() * 0.56),
+            w: 140 + Math.random() * 180,
+            h: 20 + Math.random() * 18,
+            vx: 6 + Math.random() * 9,
+            a: 0.03 + Math.random() * 0.035
           });
         }
 
@@ -1914,7 +2094,6 @@
           });
         }
 
-        // Crisp multi-depth natural winter snowfall particles
         snowflakes = [];
         const snowCount = Math.min(115, Math.floor((width * height) / 9500));
         for (let i = 0; i < snowCount; i++) {
@@ -1960,7 +2139,7 @@
         const zoom = opts ? opts.zoom : camZoom;
         const base = opts ? opts.baseScale : getBaseScale(useW, useH);
         const ox = opts ? opts.originX : useW * camOriginX;
-        const oy = opts ? opts.originY : useH * camOriginY;
+        const oy = opts ? opts.originY : useH * camOriginY + camBumpY;
         const cy = opts ? opts.camY : camY;
         const ang = opts ? opts.angle : orbitAngle;
 
@@ -1993,17 +2172,9 @@
         const s2 = 0.35 + levelRand(lvl, 3) * 0.45;
         const s3 = 0.22 + levelRand(lvl, 4) * 0.56;
         const s4 = 0.42 + levelRand(lvl, 5) * 0.44;
-
         const mapPt = (u, v) => (flip ? bilerp(T00, T10, T11, T01, v, u) : bilerp(T00, T10, T11, T01, u, v));
 
-        const pts = [
-          mapPt(0.0, s0),
-          mapPt(0.24, s1),
-          mapPt(0.52, s2),
-          mapPt(0.76, s3),
-          mapPt(1.0, s4)
-        ];
-
+        const pts = [mapPt(0.0, s0), mapPt(0.24, s1), mapPt(0.52, s2), mapPt(0.76, s3), mapPt(1.0, s4)];
         const traceCurve = (list) => {
           targetCtx.beginPath();
           targetCtx.moveTo(list[0].x, list[0].y);
@@ -2012,24 +2183,20 @@
             const my = (list[i].y + list[i + 1].y) * 0.5;
             targetCtx.quadraticCurveTo(list[i].x, list[i].y, mx, my);
           }
-          const last = list[list.length - 1];
-          targetCtx.lineTo(last.x, last.y);
+          targetCtx.lineTo(list[list.length - 1].x, list[list.length - 1].y);
         };
 
-        // Soft mineral diffusion shadow beneath primary vein
         traceCurve(pts);
         targetCtx.strokeStyle = "rgba(122, 114, 104, 0.14)";
         targetCtx.lineWidth = 4.2;
         targetCtx.lineCap = "round";
         targetCtx.stroke();
 
-        // Crisp primary Carrara dove-grey vein
         traceCurve(pts);
         targetCtx.strokeStyle = "rgba(104, 96, 88, 0.42)";
         targetCtx.lineWidth = 1.15;
         targetCtx.stroke();
 
-        // Delicate branching capillary vein
         const branch = [
           pts[1],
           mapPt(0.44, Math.min(0.95, s1 + 0.18)),
@@ -2041,7 +2208,6 @@
         targetCtx.lineWidth = 0.85;
         targetCtx.stroke();
 
-        // Hair-thin brushed gold Kintsugi mineral seam hugging the main fissure
         const goldPts = [
           mapPt(0.18, Math.max(0.04, s1 - 0.03)),
           mapPt(0.48, Math.max(0.04, s2 - 0.025)),
@@ -2060,12 +2226,14 @@
         const sa = Math.sin(ang);
         const lvl = b.level ?? 0;
 
+        // Subtle tactile landing spring squash
+        const springOffset = b.spring ? Math.sin(b.spring * Math.PI) * 3.8 : 0;
         const x0 = b.x;
         const x1 = b.x + b.w;
         const z0 = b.z;
         const z1 = b.z + b.d;
         const y0 = b.y;
-        const y1 = b.y + b.h;
+        const y1 = b.y + Math.max(4, b.h - springOffset);
 
         const T00 = projectPoint(x0, y1, z0, opts);
         const T10 = projectPoint(x1, y1, z0, opts);
@@ -2080,13 +2248,23 @@
         const isDarkMatter = b.special === "dark";
         const isPrism = !b.isPedestal && c.skin === "prism" && !isDarkMatter;
         const isMarble = !b.isPedestal && c.skin === "marble" && !isDarkMatter;
+        const isCarbon = !b.isPedestal && c.skin === "carbon" && !isDarkMatter;
+        const isJade = !b.isPedestal && c.skin === "jade" && !isDarkMatter;
         const isGold = !b.isPedestal && c.skin === "goldleaf" && !isDarkMatter;
-        const isObsidian = !b.isPedestal && !isPrism && !isMarble && !isGold && !isDarkMatter;
+        const isObsidian = !b.isPedestal && !isPrism && !isMarble && !isCarbon && !isJade && !isGold && !isDarkMatter;
 
         targetCtx.save();
         targetCtx.globalAlpha = alpha;
 
-        // Subtle internal back crystal edge for Prizma depth
+        // Tumbling rotation for falling cut debris around its screen centroid
+        if (b.tumble && Math.abs(b.tumble) > 0.001) {
+          const cx = (T00.x + T11.x + B00.x + B11.x) * 0.25;
+          const cy = (T00.y + T11.y + B00.y + B11.y) * 0.25;
+          targetCtx.translate(cx, cy);
+          targetCtx.rotate(b.tumble);
+          targetCtx.translate(-cx, -cy);
+        }
+
         if (isPrism) {
           targetCtx.save();
           targetCtx.strokeStyle = "rgba(255, 255, 255, 0.14)";
@@ -2138,7 +2316,6 @@
             targetCtx.fill();
 
             if (isMarble) {
-              // Sculpted architectural marble flute line + subtle vein trace on side face
               const gl = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.0, 0.28);
               const gr = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 1.0, 0.28);
               targetCtx.beginPath();
@@ -2148,7 +2325,6 @@
               targetCtx.lineWidth = 0.9;
               targetCtx.stroke();
 
-              // Delicate diagonal side mineral streak
               const vu = 0.2 + levelRand(lvl, isLitSide ? 7 : 9) * 0.45;
               const va = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], vu, 0.0);
               const vb = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], Math.min(0.95, vu + 0.22), 1.0);
@@ -2158,8 +2334,33 @@
               targetCtx.strokeStyle = isLitSide ? "rgba(110, 102, 92, 0.28)" : "rgba(70, 62, 54, 0.30)";
               targetCtx.lineWidth = 1;
               targetCtx.stroke();
+            } else if (isCarbon) {
+              // Precision diagonal carbon weave ticks on vertical side
+              targetCtx.save();
+              targetCtx.clip();
+              targetCtx.strokeStyle = isLitSide ? "rgba(210, 224, 244, 0.12)" : "rgba(210, 224, 244, 0.06)";
+              targetCtx.lineWidth = 1;
+              for (let k = 0; k < 8; k++) {
+                const u = k / 8;
+                const a = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], u, 0);
+                const p = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], Math.min(1, u + 0.14), 1);
+                targetCtx.beginPath();
+                targetCtx.moveTo(a.x, a.y);
+                targetCtx.lineTo(p.x, p.y);
+                targetCtx.stroke();
+              }
+              targetCtx.restore();
+            } else if (isJade) {
+              // Subtle brass temple inlay band near bottom of imperial jade
+              const jl = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.05, 0.78);
+              const jr = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.95, 0.78);
+              targetCtx.beginPath();
+              targetCtx.moveTo(jl.x, jl.y);
+              targetCtx.lineTo(jr.x, jr.y);
+              targetCtx.strokeStyle = isLitSide ? "rgba(218, 186, 106, 0.48)" : "rgba(182, 150, 78, 0.32)";
+              targetCtx.lineWidth = 1;
+              targetCtx.stroke();
             } else if (isGold) {
-              // Clean anisotropic metallic highlight band on side face
               targetCtx.save();
               targetCtx.clip();
               const sheenPos = 0.35 + 0.18 * Math.sin(ang * 2 + (isLitSide ? 0 : 1.4));
@@ -2171,7 +2372,6 @@
               targetCtx.fill();
               targetCtx.restore();
             } else if (isPrism) {
-              // Faceted diagonal crystal side reflection
               targetCtx.save();
               targetCtx.clip();
               const sA = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.14, 0.0);
@@ -2194,7 +2394,6 @@
             }
           }
 
-          // Crisp ambient-occlusion seam at bottom of each block
           if (!b.isPedestal && !isPrism && !isDarkMatter) {
             targetCtx.beginPath();
             targetCtx.moveTo(f.pts[3].x, f.pts[3].y);
@@ -2220,7 +2419,6 @@
           targetCtx.lineWidth = 1.35;
           targetCtx.stroke();
         } else if (isMarble) {
-          // Luminous warm porcelain-ivory top surface
           const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
           gradTop.addColorStop(0, c.topA);
           gradTop.addColorStop(1, c.topB);
@@ -2230,7 +2428,6 @@
           targetCtx.save();
           targetCtx.clip();
           drawMarbleVeinsOnTop(targetCtx, T00, T10, T11, T01, lvl);
-          // Delicate carved architectural border inset
           const M00 = bilerp(T00, T10, T11, T01, 0.08, 0.08);
           const M10 = bilerp(T00, T10, T11, T01, 0.92, 0.08);
           const M11 = bilerp(T00, T10, T11, T01, 0.92, 0.92);
@@ -2245,8 +2442,54 @@
           targetCtx.lineWidth = 0.85;
           targetCtx.stroke();
           targetCtx.restore();
+        } else if (isCarbon) {
+          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+          gradTop.addColorStop(0, c.topA);
+          gradTop.addColorStop(1, c.topB);
+          targetCtx.fillStyle = gradTop;
+          targetCtx.fill();
+
+          // Perspective-true woven carbon fiber crosshatch twill
+          targetCtx.save();
+          targetCtx.clip();
+          const lines = 7;
+          targetCtx.lineWidth = 1.1;
+          for (let i = 1; i < lines; i++) {
+            const u = i / lines;
+            const a1 = bilerp(T00, T10, T11, T01, u, 0);
+            const a2 = bilerp(T00, T10, T11, T01, u, 1);
+            const b1 = bilerp(T00, T10, T11, T01, 0, u);
+            const b2 = bilerp(T00, T10, T11, T01, 1, u);
+            targetCtx.strokeStyle = i % 2 === 0 ? "rgba(220, 232, 250, 0.14)" : "rgba(0, 0, 0, 0.28)";
+            targetCtx.beginPath();
+            targetCtx.moveTo(a1.x, a1.y); targetCtx.lineTo(a2.x, a2.y);
+            targetCtx.moveTo(b1.x, b1.y); targetCtx.lineTo(b2.x, b2.y);
+            targetCtx.stroke();
+          }
+          targetCtx.restore();
+        } else if (isJade) {
+          // Luminous inner-glowing imperial jade with brass inset corners
+          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+          gradTop.addColorStop(0, c.topCore);
+          gradTop.addColorStop(0.5, c.topA);
+          gradTop.addColorStop(1, c.topB);
+          targetCtx.fillStyle = gradTop;
+          targetCtx.fill();
+
+          const J00 = bilerp(T00, T10, T11, T01, 0.12, 0.12);
+          const J10 = bilerp(T00, T10, T11, T01, 0.88, 0.12);
+          const J11 = bilerp(T00, T10, T11, T01, 0.88, 0.88);
+          const J01 = bilerp(T00, T10, T11, T01, 0.12, 0.88);
+          targetCtx.beginPath();
+          targetCtx.moveTo(J00.x, J00.y);
+          targetCtx.lineTo(J10.x, J10.y);
+          targetCtx.lineTo(J11.x, J11.y);
+          targetCtx.lineTo(J01.x, J01.y);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "rgba(226, 198, 124, 0.56)";
+          targetCtx.lineWidth = 1;
+          targetCtx.stroke();
         } else if (isGold) {
-          // Anisotropic solid-gold metallic reflection shifting cleanly with orbitAngle
           const glint = 0.42 + 0.16 * Math.sin(ang * 2);
           const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
           gradTop.addColorStop(0, c.topA);
@@ -2257,7 +2500,6 @@
           targetCtx.fillStyle = gradTop;
           targetCtx.fill();
 
-          // Milled bullion recessed inner bevel (true 3D UV inset)
           const G00 = bilerp(T00, T10, T11, T01, 0.13, 0.13);
           const G10 = bilerp(T00, T10, T11, T01, 0.87, 0.13);
           const G11 = bilerp(T00, T10, T11, T01, 0.87, 0.87);
@@ -2279,7 +2521,6 @@
           targetCtx.lineWidth = 1.1;
           targetCtx.stroke();
         } else if (isPrism) {
-          // Faceted cut-gemstone crystal top: 4 mitered bevel facets + central table
           const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
           gradTop.addColorStop(0, c.topA);
           gradTop.addColorStop(1, c.topB);
@@ -2302,13 +2543,11 @@
             targetCtx.fill();
           };
 
-          // 4 angled bevel facets catching light cleanly
           drawQuad(T00, T10, I10, I00, c.facetBright);
           drawQuad(T00, I00, I01, T01, "rgba(255, 255, 255, 0.24)");
           drawQuad(T10, T11, I11, I10, c.facetDeep);
           drawQuad(T01, I01, I11, T11, c.facetMid);
 
-          // Crisp white gemstone facet edges
           targetCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
           targetCtx.lineWidth = 0.85;
           targetCtx.beginPath();
@@ -2323,7 +2562,6 @@
           targetCtx.moveTo(T01.x, T01.y); targetCtx.lineTo(I01.x, I01.y);
           targetCtx.stroke();
         } else {
-          // Obsidyen & Pedestal: clean matte architectural stone planes
           const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
           gradTop.addColorStop(0, c.topA);
           gradTop.addColorStop(1, c.topB);
@@ -2348,7 +2586,6 @@
         }
 
         if (!isDarkMatter) {
-          // Landing flash sheen overlay
           if (b.flash && b.flash > 0) {
             targetCtx.beginPath();
             targetCtx.moveTo(T00.x, T00.y);
@@ -2362,15 +2599,14 @@
             targetCtx.fill();
           }
 
-          // Clean outer diamond rim
           targetCtx.beginPath();
           targetCtx.moveTo(T00.x, T00.y);
           targetCtx.lineTo(T10.x, T10.y);
           targetCtx.lineTo(T11.x, T11.y);
           targetCtx.lineTo(T01.x, T01.y);
           targetCtx.closePath();
-          targetCtx.strokeStyle = c.edge;
-          targetCtx.lineWidth = isPrism ? 1.25 : 0.95;
+          targetCtx.strokeStyle = b.alignedGlint ? "#f7de88" : c.edge;
+          targetCtx.lineWidth = b.alignedGlint ? 1.8 : (isPrism ? 1.25 : 0.95);
           targetCtx.stroke();
 
           if (Math.abs(ang) < 0.05) {
@@ -2378,7 +2614,7 @@
             targetCtx.moveTo(T01.x, T01.y);
             targetCtx.lineTo(T11.x, T11.y);
             targetCtx.lineTo(T10.x, T10.y);
-            targetCtx.strokeStyle = c.ridge;
+            targetCtx.strokeStyle = b.alignedGlint ? "#fff4c4" : c.ridge;
             targetCtx.lineWidth = isGold || isMarble ? 1.4 : 1.2;
             targetCtx.stroke();
           }
@@ -2387,7 +2623,7 @@
         targetCtx.restore();
       }
 
-      // Soft pillowy organic snowbank accumulating on tower roof & exposed stepped ledges
+      // Soft pillowy organic snowbank on tower roof & exposed stepped ledges
       function drawSnowCapOn(targetCtx, b, isTopBlock, opts = null) {
         if (!currentTheme().isWinter || b.isPedestal) return;
         const snow = b.snow || 0;
@@ -2416,7 +2652,6 @@
 
         targetCtx.save();
 
-        // 1. Soft rounded snowbank cushion wrapping visible front edges (smooth organic curves, zero jagged spikes)
         const sideDefs = [
           { p0: [x1, z0], p1: [x1, z1], nx: 1,  nz: 0  },
           { p0: [x0, z1], p1: [x0, z0], nx: -1, nz: 0  },
@@ -2434,7 +2669,6 @@
           const isLitSide = lightDot >= 0;
           const segs = 10;
 
-          // Build organic bumpy top ridge + gentle rounded bottom contact edge
           const topPts = [];
           for (let s = 0; s <= segs; s++) {
             const t = s / segs;
@@ -2476,7 +2710,6 @@
           targetCtx.fill();
         }
 
-        // 2. Smooth pillowy snowbank across the top diamond with soft mounded silhouette
         targetCtx.beginPath();
         targetCtx.moveTo(S00.x, S00.y);
         targetCtx.lineTo(S10.x, S10.y);
@@ -2491,12 +2724,8 @@
         targetCtx.fillStyle = snowGrad;
         targetCtx.fill();
 
-        // Soft sculpted snow mounds along the back silhouette so the roof has an organic wavy snowbank crest
         if (isTopBlock && snow > 0.2) {
-          const backPairs = [
-            [S00, S10],
-            [S00, S01]
-          ];
+          const backPairs = [[S00, S10], [S00, S01]];
           for (let bi = 0; bi < backPairs.length; bi++) {
             const [A, B] = backPairs[bi];
             const steps = 6;
@@ -2544,6 +2773,17 @@
         }
       }
 
+      function spawnFloatingText(placed, text, isAccent = false) {
+        const p = projectPoint(placed.x + placed.w * 0.5, placed.y + placed.h + 14, placed.z + placed.d * 0.5);
+        floatingTexts.push({
+          x: p.x,
+          y: p.y,
+          text,
+          isAccent,
+          life: 1
+        });
+      }
+
       function drawActiveShadow(curr, prev) {
         const ox0 = Math.max(curr.x, prev.x);
         const ox1 = Math.min(curr.x + curr.w, prev.x + prev.w);
@@ -2570,7 +2810,7 @@
       }
 
       function drawRipple(r) {
-        const pad = r.progress * (r.wide ? 54 : 36);
+        const pad = r.progress * (r.wide ? 56 : 36);
         const x0 = r.x - pad;
         const x1 = r.x + r.w + pad;
         const z0 = r.z - pad;
@@ -2591,7 +2831,7 @@
         ctx.lineTo(p3.x, p3.y);
         ctx.closePath();
         ctx.strokeStyle = r.gold
-          ? `rgba(216, 181, 98, ${(inv * 0.9).toFixed(3)})`
+          ? `rgba(216, 181, 98, ${(inv * 0.92).toFixed(3)})`
           : `rgba(245, 242, 234, ${(inv * 0.6).toFixed(3)})`;
         ctx.lineWidth = inv * (r.wide ? 3.8 : 2.6) + 0.6;
         ctx.stroke();
@@ -2599,16 +2839,16 @@
       }
 
       function spawnPerfectParticles(placed, expanded) {
-        const count = expanded ? 24 : 12;
+        const count = expanded ? 26 : 12;
         for (let i = 0; i < count; i++) {
           const edge = i % 4;
           const t = Math.random();
           let wx = placed.x;
           let wz = placed.z;
-          if (edge === 0) { wx += placed.w * t; }
+          if (edge === 0) wx += placed.w * t;
           else if (edge === 1) { wx += placed.w; wz += placed.d * t; }
           else if (edge === 2) { wx += placed.w * t; wz += placed.d; }
-          else { wz += placed.d * t; }
+          else wz += placed.d * t;
 
           const p = projectPoint(wx, placed.y + placed.h, wz);
           const angle = Math.random() * Math.PI * 2;
@@ -2667,7 +2907,11 @@
         debris = [];
         ripples = [];
         particles = [];
+        floatingTexts = [];
         score = 0;
+        totalDrops = 0;
+        clutchCount = 0;
+        goldPerfectHit = false;
         achievedNewBest = false;
         perfectStreak = 0;
         maxStreak = 0;
@@ -2679,6 +2923,9 @@
         timeScale = 1;
         orbitAngle = 0;
         orbitVelocity = 0;
+        camBumpY = 0;
+        sprintRemaining = 60;
+        lastSprintTickSec = 60;
         scoreSubmitted = false;
 
         blocks.push({
@@ -2740,6 +2987,10 @@
           camOriginY = targetOriginY;
         }
 
+        sprintTimerPill.style.display = state === "playing" && selectedMode === "sprint" ? "inline-flex" : "none";
+        sprintTimerPill.classList.remove("is-urgent");
+        sprintTimerVal.textContent = "60.0";
+
         milestoneToast.classList.remove("show");
         milestoneToast.textContent = "";
         eventPill.classList.remove("show");
@@ -2791,6 +3042,7 @@
           speed,
           special,
           hasWind,
+          alignedGlint: false,
           minPos: (axis === "x" ? prev.x : prev.z) - travel,
           maxPos: (axis === "x" ? prev.x : prev.z) + travel,
           colors: blockColor(level, special)
@@ -2830,7 +3082,7 @@
         }
 
         if (perfectStreak >= 1) {
-          const suffix = perfectStreak >= EXPAND_STREAK ? ", genişledi" : "";
+          const suffix = perfectStreak >= EXPAND_STREAK ? " · Akış" : "";
           comboEl.textContent = perfectStreak === 1
             ? "Kusursuz"
             : `Kusursuz ×${perfectStreak}${suffix}`;
@@ -2847,11 +3099,10 @@
         const worldSpanY = BASE_SIZE + (topY - botY);
         const worldSpanX = BASE_SIZE * 2 * COS30;
         const baseScale = getBaseScale();
-        const cardW = startCard.offsetWidth || 308;
-        const cardH = startCard.offsetHeight || 340;
+        const cardW = startCard.offsetWidth || 316;
+        const cardH = startCard.offsetHeight || 390;
 
         if (width >= 720) {
-          // Wide screen: compact Start card sits on left, 3D preview tower floats cleanly on right
           const leftBound = 32 + cardW + 28;
           const rightBound = width - 28;
           const stageW = Math.max(200, rightBound - leftBound);
@@ -2867,19 +3118,18 @@
             Math.max(0.45, Math.min((stageH * 0.78) / (worldSpanY * baseScale), (stageW * 0.78) / (worldSpanX * baseScale)))
           );
         } else {
-          // Narrow / portrait screen: Start card sits at bottom, preview tower sits cleanly above it
           const cardTop = height - cardH - 18;
           const topBound = 76;
-          const bottomBound = Math.max(topBound + 120, cardTop - 16);
-          const stageH = Math.max(120, bottomBound - topBound);
+          const bottomBound = Math.max(topBound + 110, cardTop - 16);
+          const stageH = Math.max(110, bottomBound - topBound);
           const stageW = width * 0.82;
 
           targetOriginX = 0.5;
           targetOriginY = (topBound + stageH * 0.52) / height;
           targetCamY = (topY + botY) * 0.5;
           targetCamZoom = Math.min(
-            0.84,
-            Math.max(0.36, Math.min((stageH * 0.84) / (worldSpanY * baseScale), stageW / (worldSpanX * baseScale)))
+            0.82,
+            Math.max(0.32, Math.min((stageH * 0.84) / (worldSpanY * baseScale), stageW / (worldSpanX * baseScale)))
           );
         }
 
@@ -2898,8 +3148,8 @@
         const worldSpanY = BASE_SIZE + (topY - botY);
         const worldSpanX = BASE_SIZE * 2 * COS30;
         const baseScale = getBaseScale();
-        const cardW = gameOverCard.offsetWidth || 360;
-        const cardH = gameOverCard.offsetHeight || 310;
+        const cardW = gameOverCard.offsetWidth || 356;
+        const cardH = gameOverCard.offsetHeight || 290;
 
         if (width >= 840) {
           const leftPad = 28;
@@ -2942,16 +3192,15 @@
           saveBestScore(bestScore);
           checkSkinUnlocks(prevBest, bestScore);
         }
-        checkDailyCompletion();
+        checkDailyAndAchievements();
       }
 
       function getEffectivePlayerName() {
         const cleaned = (playerNameInput.value || "").replace(/\s+/g, " ").trim().slice(0, 20);
-        if (cleaned.length >= 2) return cleaned;
-        return "Kozmos Yolcusu";
+        return cleaned.length >= 2 ? cleaned : "Kozmos Yolcusu";
       }
 
-      function triggerGameOver(missedBlock) {
+      function triggerGameOver(missedBlock, reason = "miss") {
         state = "gameover";
         canvas.style.cursor = "grab";
         canRestartAt = performance.now() + 360;
@@ -2959,16 +3208,21 @@
         activeBlock = null;
         perfectStreak = 0;
         timeScale = 1;
+        sprintTimerPill.style.display = "none";
         setAmbientLevel(0.012);
 
-        debris.push({
-          ...missedBlock,
-          vx: missedBlock.axis === "x" ? missedBlock.dir * 38 : 0,
-          vz: missedBlock.axis === "z" ? missedBlock.dir * 38 : 0,
-          vy: -20,
-          alpha: 1,
-          isBehind: false
-        });
+        if (missedBlock) {
+          debris.push({
+            ...missedBlock,
+            vx: missedBlock.axis === "x" ? missedBlock.dir * 42 : 0,
+            vz: missedBlock.axis === "z" ? missedBlock.dir * 42 : 0,
+            vy: -16,
+            tumble: 0,
+            tumbleVel: (missedBlock.dir || 1) * 2.4,
+            alpha: 1,
+            isBehind: false
+          });
+        }
 
         shakeTime = 0.22;
         shakeIntensity = 5;
@@ -2976,6 +3230,7 @@
 
         const stratum = getStratumInfo(score).current;
         const activePlayer = getEffectivePlayerName();
+        const accuracyPct = totalDrops > 0 ? Math.round((totalPerfects / totalDrops) * 100) : 0;
         currentRunId = Date.now();
         if (score > 0) {
           recordLocalRun({
@@ -2990,14 +3245,13 @@
           });
         }
 
-        overKicker.textContent = achievedNewBest
-          ? `Yeni rekor · ${MODES[selectedMode].label}`
-          : MODES[selectedMode].label;
+        const modeText = reason === "timeout" ? "Süre doldu" : MODES[selectedMode].label;
+        overKicker.textContent = achievedNewBest ? `Yeni rekor · ${modeText}` : modeText;
         overRankTitle.textContent = `${stratum.name} Katmanı`;
         overQuote.textContent = stratum.quote;
         statScore.textContent = String(score);
         statCombo.textContent = String(maxStreak);
-        statPerfects.textContent = String(totalPerfects);
+        statAccuracy.textContent = `%${accuracyPct}`;
         bestEl.textContent = String(bestScore);
         comboEl.classList.remove("show");
         comboEl.textContent = "";
@@ -3031,10 +3285,13 @@
         const mult = MODES[selectedMode].scoreMult;
         const isGoldBlock = curr.special === "gold";
 
+        // Perfect alignment
         if (Math.abs(delta) <= PERFECT_TOLERANCE) {
+          totalDrops += 1;
           perfectStreak += 1;
           totalPerfects += 1;
           if (perfectStreak > maxStreak) maxStreak = perfectStreak;
+          if (isGoldBlock) goldPerfectHit = true;
 
           let placedX = prev.x;
           let placedZ = prev.z;
@@ -3071,12 +3328,15 @@
             special: curr.special === "gold" ? "gold" : null,
             flash: 1,
             flashGold: true,
+            spring: 1,
             snow: 0.16,
             colors: blockColor(curr.level, curr.special === "gold" ? "gold" : null)
           };
 
           blocks.push(placed);
+          camBumpY = 5;
           spawnSnowPoof(placed);
+
           ripples.push({
             x: placed.x,
             z: placed.z,
@@ -3100,14 +3360,27 @@
             });
           }
 
+          const gained = mult + (isGoldBlock ? 2 : 0);
+          if (selectedMode === "sprint") {
+            sprintRemaining = Math.min(75, sprintRemaining + 1.5);
+            spawnFloatingText(placed, `+${gained} · +1.5s`, true);
+          } else if (didExpand) {
+            spawnFloatingText(placed, `+${gained} · Genişledi`, true);
+          } else if (isGoldBlock) {
+            spawnFloatingText(placed, `+${gained} Altın`, true);
+          } else {
+            spawnFloatingText(placed, `+${gained}`, true);
+          }
+
           spawnPerfectParticles(placed, didExpand || isGoldBlock);
-          addScore(mult + (isGoldBlock ? 2 : 0));
+          addScore(gained);
           playPerfectSound(perfectStreak, isGoldBlock);
           updateHUD(true);
           spawnNextBlock();
           return;
         }
 
+        // Partial overlap or miss
         const currStart = axis === "x" ? curr.x : curr.z;
         const currSize = axis === "x" ? curr.w : curr.d;
         const prevStart = axis === "x" ? prev.x : prev.z;
@@ -3118,14 +3391,16 @@
         const overlapSize = overlapEnd - overlapStart;
 
         if (overlapSize <= 1.2) {
-          triggerGameOver(curr);
+          triggerGameOver(curr, "miss");
           return;
         }
 
+        totalDrops += 1;
         perfectStreak = 0;
         const overlapRatio = overlapSize / Math.max(1, prevSize);
         const isClutch = overlapRatio < 0.22 || overlapSize < 24;
         const goldBonusHit = isGoldBlock && overlapRatio >= 0.65;
+        if (isClutch) clutchCount += 1;
 
         let finalW = axis === "x" ? overlapSize : prev.w;
         let finalD = axis === "z" ? overlapSize : prev.d;
@@ -3153,16 +3428,19 @@
           h: curr.h,
           level: curr.level,
           special: curr.special === "gold" ? "gold" : null,
-          flash: isClutch ? 1 : 0.75,
+          flash: isClutch ? 1 : 0.72,
           flashGold: goldBonusHit || isClutch,
+          spring: 0.85,
           snow: 0.16,
           colors: blockColor(curr.level, curr.special === "gold" ? "gold" : null)
         };
         blocks.push(placed);
+        camBumpY = 3.5;
         spawnSnowPoof(placed);
 
         const cutSize = Math.abs(delta);
         const isBehind = delta < 0;
+        const dirSign = delta > 0 ? 1 : -1;
         const cutPiece = {
           x: axis === "x" ? (delta > 0 ? prev.x + prev.w : curr.x) : prev.x,
           z: axis === "z" ? (delta > 0 ? prev.z + prev.d : curr.z) : prev.z,
@@ -3171,26 +3449,31 @@
           y: curr.y,
           h: curr.h,
           colors: curr.colors,
-          vx: axis === "x" ? (delta > 0 ? 48 : -48) : 0,
-          vz: axis === "z" ? (delta > 0 ? 48 : -48) : 0,
-          vy: 16,
+          vx: axis === "x" ? dirSign * 52 : 0,
+          vz: axis === "z" ? dirSign * 52 : 0,
+          vy: 20,
+          tumble: 0,
+          tumbleVel: (axis === "x" ? dirSign : -dirSign) * (1.8 + Math.random() * 1.4),
           alpha: 1,
           isBehind
         };
         debris.push(cutPiece);
         spawnSliceSparks(cutPiece);
 
+        const gained = mult + (goldBonusHit ? 2 : 0);
         if (isClutch) {
           timeScale = 0.36;
           showEventBanner("Son anda · kıl payı kurtarış", 1500);
+          spawnFloatingText(placed, "Son anda", true);
           playClutchSound();
         } else {
+          spawnFloatingText(placed, `+${gained}`, goldBonusHit);
           playPlaceSound();
         }
 
         shakeTime = isClutch ? 0.14 : 0.08;
         shakeIntensity = isClutch ? 3.2 : 2;
-        addScore(mult + (goldBonusHit ? 2 : 0));
+        addScore(gained);
         updateHUD(goldBonusHit);
         spawnNextBlock();
       }
@@ -3200,6 +3483,7 @@
         isDraggingOrbit = false;
         canvas.style.cursor = "default";
         menuBtn.style.display = "none";
+        sprintTimerPill.style.display = "none";
         resetTower();
         refreshDailyUI();
         applyThemeAndSkinUI();
@@ -3220,6 +3504,8 @@
         ensureAudio();
         state = "playing";
         runStartedAt = performance.now();
+        lastChordSwitch = runStartedAt;
+        lastArpNote = runStartedAt;
         resetTower();
         canvas.style.cursor = "pointer";
         menuBtn.style.display = "inline-flex";
@@ -3320,10 +3606,11 @@
         octx.fill();
         octx.stroke();
 
+        const accPct = totalDrops > 0 ? Math.round((totalPerfects / totalDrops) * 100) : 0;
         const cols = [
           { label: "Yükseklik", val: String(score), accent: true },
           { label: "En iyi seri", val: String(maxStreak), accent: false },
-          { label: "Kusursuz", val: String(totalPerfects), accent: false }
+          { label: "İsabet", val: `%${accPct}`, accent: false }
         ];
         cols.forEach((col, i) => {
           const cx = cardX + (cardW / 3) * (i + 0.5);
@@ -3354,7 +3641,7 @@
         link.click();
       }
 
-      // Leaderboard Rendering (strictly createElement + textContent)
+      // Leaderboard & Achievements Rendering (createElement + textContent only)
       function renderLeaderboardRows(rows, isGlobal) {
         lbList.textContent = "";
         if (!rows || rows.length === 0) {
@@ -3408,30 +3695,43 @@
         });
       }
 
-      function tagCurrentLocalRun(playerName) {
-        const runs = readLocalRuns();
-        let tagged = false;
-        for (const r of runs) {
-          if (currentRunId && r.id === currentRunId) {
-            r.playerName = playerName;
-            tagged = true;
-            break;
-          }
-        }
-        if (!tagged && score > 0) {
-          runs.push({
-            id: currentRunId || Date.now(),
-            playerName,
-            score,
-            maxStreak,
-            perfects: totalPerfects,
-            mode: selectedMode,
-            stratum: getStratumInfo(score).current.name,
-            date: getTodayKey()
-          });
-          runs.sort((a, b) => (b.score - a.score) || (b.maxStreak - a.maxStreak));
-        }
-        safeSet(STORAGE.localRuns, JSON.stringify(runs.slice(0, 10)));
+      function renderAchievementsList() {
+        lbList.textContent = "";
+        ACHIEVEMENTS.forEach((a, idx) => {
+          const done = unlockedAch.has(a.id);
+          const row = document.createElement("div");
+          row.className = done ? "lb-row ach-done" : "lb-row ach-locked";
+
+          const left = document.createElement("div");
+          left.className = "lb-left";
+
+          const num = document.createElement("div");
+          num.className = "lb-rank";
+          num.textContent = String(idx + 1);
+
+          const info = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "lb-name";
+          title.textContent = a.title;
+
+          const desc = document.createElement("div");
+          desc.className = "lb-meta";
+          desc.textContent = a.desc;
+
+          info.appendChild(title);
+          info.appendChild(desc);
+          left.appendChild(num);
+          left.appendChild(info);
+
+          const status = document.createElement("div");
+          status.className = "lb-score";
+          status.style.fontSize = "12px";
+          status.textContent = done ? "Açık" : "Kilitli";
+
+          row.appendChild(left);
+          row.appendChild(status);
+          lbList.appendChild(row);
+        });
       }
 
       async function fetchWithTimeout(url, options, timeoutMs = 6000) {
@@ -3447,17 +3747,21 @@
       async function loadLeaderboard() {
         lbTabGlobal.classList.toggle("active", activeLbTab === "global");
         lbTabLocal.classList.toggle("active", activeLbTab === "local");
+        lbTabAch.classList.toggle("active", activeLbTab === "ach");
 
+        if (activeLbTab === "ach") {
+          renderAchievementsList();
+          return;
+        }
         if (activeLbTab === "local") {
           renderLeaderboardRows(readLocalRuns(), false);
           return;
         }
-
         if (!apiOrigin) {
           lbList.textContent = "";
           const msg = document.createElement("div");
           msg.className = "lb-empty";
-          msg.textContent = "Global sıralama için oyunu Kozmos üzerinden açabilirsin. Kişisel en iyi 10 sekmesi çevrimdışı da çalışır.";
+          msg.textContent = "Global sıralama için oyunu Kozmos üzerinden açabilirsin. Kişisel 10 sekmesi çevrimdışı da çalışır.";
           lbList.appendChild(msg);
           return;
         }
@@ -3481,7 +3785,7 @@
           lbList.textContent = "";
           const err = document.createElement("div");
           err.className = "lb-empty";
-          err.textContent = "Kozmos sunucusuna şu an ulaşılamıyor. Kişisel en iyi 10 sekmesine bakabilirsin.";
+          err.textContent = "Kozmos sunucusuna şu an ulaşılamıyor. Kişisel 10 sekmesine bakabilirsin.";
           lbList.appendChild(err);
         }
       }
@@ -3502,7 +3806,7 @@
                 score,
                 max_streak: maxStreak,
                 perfect_count: totalPerfects,
-                mode: selectedMode,
+                mode: MODES[selectedMode].apiMode || "classic",
                 duration_ms: Math.max(600, runDurationMs)
               })
             },
@@ -3515,9 +3819,7 @@
             submitMsg.className = "submit-msg";
             submitMsg.textContent = `${safeName} · Global sıralamada #${data.rank}`;
           }
-        } catch {
-          // Local save already succeeded silently
-        }
+        } catch {}
       }
 
       // Main loop
@@ -3525,28 +3827,38 @@
         timeScale += (1 - timeScale) * (1 - Math.exp(-5.5 * rawDt));
         const dt = rawDt * timeScale;
 
+        tickAdaptiveAudio(nowMs);
+
+        // 60s Sprint countdown
+        if (state === "playing" && selectedMode === "sprint") {
+          sprintRemaining = Math.max(0, sprintRemaining - rawDt);
+          sprintTimerVal.textContent = sprintRemaining.toFixed(1);
+          const urgent = sprintRemaining <= 10;
+          sprintTimerPill.classList.toggle("is-urgent", urgent);
+          if (urgent && Math.ceil(sprintRemaining) < lastSprintTickSec && sprintRemaining > 0) {
+            lastSprintTickSec = Math.ceil(sprintRemaining);
+            playTickSound();
+          }
+          if (sprintRemaining <= 0) {
+            triggerGameOver(null, "timeout");
+          }
+        }
+
         if (state === "playing" && activeBlock) {
           const b = activeBlock;
+          const prev = blocks[blocks.length - 1];
           const windMod = b.hasWind ? 1 + 0.3 * Math.sin(nowMs * 0.0046) : 1;
           const step = b.speed * windMod * dt * b.dir;
           if (b.axis === "x") {
             b.x += step;
-            if (b.x >= b.maxPos) {
-              b.x = b.maxPos;
-              b.dir = -1;
-            } else if (b.x <= b.minPos) {
-              b.x = b.minPos;
-              b.dir = 1;
-            }
+            if (b.x >= b.maxPos) { b.x = b.maxPos; b.dir = -1; }
+            else if (b.x <= b.minPos) { b.x = b.minPos; b.dir = 1; }
+            b.alignedGlint = prev ? Math.abs(b.x - prev.x) <= PERFECT_TOLERANCE : false;
           } else {
             b.z += step;
-            if (b.z >= b.maxPos) {
-              b.z = b.maxPos;
-              b.dir = -1;
-            } else if (b.z <= b.minPos) {
-              b.z = b.minPos;
-              b.dir = 1;
-            }
+            if (b.z >= b.maxPos) { b.z = b.maxPos; b.dir = -1; }
+            else if (b.z <= b.minPos) { b.z = b.minPos; b.dir = 1; }
+            b.alignedGlint = prev ? Math.abs(b.z - prev.z) <= PERFECT_TOLERANCE : false;
           }
         }
 
@@ -3569,24 +3881,31 @@
         camZoom += (targetCamZoom - camZoom) * camLerp;
         camOriginX += (targetOriginX - camOriginX) * camLerp;
         camOriginY += (targetOriginY - camOriginY) * camLerp;
+        camBumpY *= Math.exp(-12 * rawDt);
 
         if (shakeTime > 0) {
           shakeTime = Math.max(0, shakeTime - rawDt);
         }
 
+        // Decay flash & landing spring squash
         for (let i = Math.max(0, blocks.length - 6); i < blocks.length; i++) {
           if (blocks[i].flash && blocks[i].flash > 0) {
             blocks[i].flash = Math.max(0, blocks[i].flash - rawDt * 2.8);
           }
+          if (blocks[i].spring && blocks[i].spring > 0) {
+            blocks[i].spring = Math.max(0, blocks[i].spring - rawDt * 5.2);
+          }
         }
 
+        // Tumbling cut debris
         for (let i = debris.length - 1; i >= 0; i--) {
           const d = debris[i];
           d.vy -= 780 * dt;
           d.y += d.vy * dt;
           d.x += d.vx * dt;
           d.z += d.vz * dt;
-          d.alpha -= 1.08 * rawDt;
+          if (d.tumbleVel) d.tumble = (d.tumble || 0) + d.tumbleVel * dt;
+          d.alpha -= 1.04 * rawDt;
           if (d.alpha <= 0) debris.splice(i, 1);
         }
 
@@ -3602,6 +3921,38 @@
           p.y += p.vy * rawDt;
           p.life -= p.decay * rawDt;
           if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 36 * rawDt;
+          ft.life -= 1.25 * rawDt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // High-altitude clouds
+        for (const cl of clouds) {
+          cl.x += cl.vx * rawDt;
+          if (cl.x > width + cl.w) cl.x = -cl.w;
+        }
+
+        // Occasional subtle shooting stars at higher altitudes
+        if (nowMs > nextShootAt) {
+          nextShootAt = nowMs + (score >= 18 ? 4500 : 9500) + Math.random() * 5500;
+          shootingStars.push({
+            x: Math.random() * width * 0.8 + width * 0.1,
+            y: Math.random() * height * 0.35 + 24,
+            vx: 420 + Math.random() * 220,
+            vy: 140 + Math.random() * 90,
+            life: 1
+          });
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          ss.x += ss.vx * rawDt;
+          ss.y += ss.vy * rawDt;
+          ss.life -= 1.6 * rawDt;
+          if (ss.life <= 0) shootingStars.splice(i, 1);
         }
 
         if (activeBlock && activeBlock.hasWind) {
@@ -3627,7 +3978,6 @@
             if (f.x > width + 12) f.x = -12;
           }
 
-          // Gradually accumulate snow on the tower roof and exposed stepped ledges
           for (let i = 1; i < blocks.length; i++) {
             const b = blocks[i];
             const isTop = i === blocks.length - 1;
@@ -3657,16 +4007,58 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
 
-        // Quiet steady pinpoint stars
+        // Distant observatory mountain silhouette near ground level (recedes gently as you climb!)
+        const horizonDrop = camY * 0.35;
+        if (horizonDrop < height * 0.45) {
+          const baseH = height + horizonDrop;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.024)";
+          ctx.beginPath();
+          ctx.moveTo(0, baseH);
+          ctx.lineTo(0, baseH - 72);
+          ctx.lineTo(width * 0.18, baseH - 118);
+          ctx.lineTo(width * 0.36, baseH - 78);
+          ctx.lineTo(width * 0.56, baseH - 134);
+          ctx.lineTo(width * 0.78, baseH - 86);
+          ctx.lineTo(width, baseH - 110);
+          ctx.lineTo(width, baseH);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Altitude-reactive stars
+        const starBoost = state === "playing" && perfectStreak >= EXPAND_STREAK ? 1.3 : 1;
         for (const s of stars) {
-          const sy = ((s.y + camY * 0.1) % height + height) % height;
-          ctx.fillStyle = `rgba(245, 242, 234, ${s.a.toFixed(3)})`;
+          if (score < s.altMin && state === "playing") continue;
+          const sy = ((s.y + camY * 0.12) % height + height) % height;
+          ctx.fillStyle = `rgba(245, 242, 234, ${Math.min(0.85, s.a * starBoost).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(s.x, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Background 6-pointed crystal snowflakes behind tower
+        // High-altitude thin night clouds (8..32)
+        if (score >= 6 && score <= 36) {
+          const vis = Math.min(1, (score - 6) / 6) * Math.min(1, (36 - score) / 8);
+          for (const cl of clouds) {
+            ctx.fillStyle = `rgba(235, 240, 248, ${(cl.a * vis).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.roundRect(cl.x, cl.y, cl.w, cl.h, cl.h / 2);
+            ctx.fill();
+          }
+        }
+
+        // Subtle shooting stars
+        for (const ss of shootingStars) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(245, 242, 234, ${(ss.life * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(ss.x, ss.y);
+          ctx.lineTo(ss.x - ss.vx * 0.14, ss.y - ss.vy * 0.14);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         drawSnowLayer(false);
 
         if (activeBlock && activeBlock.hasWind) {
@@ -3683,7 +4075,7 @@
         }
       }
 
-      function drawParticles() {
+      function drawParticlesAndPopups() {
         for (const p of particles) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life);
@@ -3693,6 +4085,16 @@
           ctx.fill();
           ctx.restore();
         }
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = "500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        for (const ft of floatingTexts) {
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.fillStyle = ft.isAccent ? "#d8b562" : "#f5f2ea";
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.restore();
       }
 
       function render(now) {
@@ -3724,12 +4126,12 @@
           if (!d.isBehind) drawPrismOn(ctx, d, Math.max(0, d.alpha));
         }
 
-        drawParticles();
+        drawParticlesAndPopups();
         drawSnowLayer(true);
         requestAnimationFrame(render);
       }
 
-      // Input handlers
+      // Input handlers (Click drops while playing; Drag spins 360° + pans vertically on Game Over; Wheel zooms!)
       canvas.addEventListener("pointerdown", (e) => {
         if (lbModal.classList.contains("open")) return;
         if (state === "playing") {
@@ -3738,6 +4140,7 @@
         } else if (state === "gameover") {
           isDraggingOrbit = true;
           dragLastX = e.clientX;
+          dragLastY = e.clientY;
           orbitVelocity = 0;
           canvas.style.cursor = "grabbing";
           if (canvas.setPointerCapture) {
@@ -3749,11 +4152,23 @@
       canvas.addEventListener("pointermove", (e) => {
         if (!isDraggingOrbit || state !== "gameover") return;
         const dx = e.clientX - dragLastX;
+        const dy = e.clientY - dragLastY;
         dragLastX = e.clientX;
+        dragLastY = e.clientY;
         orbitAngle += dx * 0.009;
         orbitVelocity = dx * 0.14;
+        // Gentle vertical inspection pan along the tower
+        const maxH = blocks.length * BLOCK_HEIGHT;
+        targetCamY = Math.max(-80, Math.min(maxH + 40, targetCamY + dy * 0.9));
         autoSpinPausedUntil = performance.now() + 2600;
       });
+
+      canvas.addEventListener("wheel", (e) => {
+        if (state !== "gameover" || lbModal.classList.contains("open")) return;
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 0.92 : 1.09;
+        targetCamZoom = Math.max(0.2, Math.min(1.35, targetCamZoom * factor));
+      }, { passive: false });
 
       function endOrbitDrag() {
         if (!isDraggingOrbit) return;
@@ -3842,6 +4257,7 @@
       });
       lbTabGlobal.addEventListener("click", () => { activeLbTab = "global"; loadLeaderboard(); });
       lbTabLocal.addEventListener("click", () => { activeLbTab = "local"; loadLeaderboard(); });
+      lbTabAch.addEventListener("click", () => { activeLbTab = "ach"; loadLeaderboard(); });
 
       window.addEventListener("keydown", (e) => {
         const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
