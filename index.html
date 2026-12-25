@@ -1569,156 +1569,50 @@
         };
       }
 
-      // Pre-baked procedural material textures (Calacatta marble, brushed gold, satin stone)
-      function buildMarbleTexture() {
-        const size = 256;
-        const c = document.createElement("canvas");
-        c.width = size;
-        c.height = size;
-        const g = c.getContext("2d");
-        const img = g.createImageData(size, size);
-        const d = img.data;
-
-        for (let y = 0; y < size; y++) {
-          const ny = (y / size) * Math.PI * 2;
-          for (let x = 0; x < size; x++) {
-            const nx = (x / size) * Math.PI * 2;
-            const turb =
-              Math.sin(nx * 2 + Math.cos(ny * 2)) * 0.52 +
-              Math.sin(nx * 4 - ny * 3 + Math.sin(nx * 2 + ny * 2)) * 0.28 +
-              Math.cos(nx * 7 + ny * 5) * 0.14 +
-              Math.sin(nx * 11 - ny * 9) * 0.06;
-
-            const cloud = 0.5 + 0.5 * Math.sin(nx + ny * 0.7 + turb * 2.2);
-            let r = 236 + cloud * 14;
-            let gr = 231 + cloud * 15;
-            let b = 223 + cloud * 16;
-
-            const v1 = Math.abs(Math.sin(nx * 1.5 + ny * 0.85 + turb * 3.1));
-            const vein1 = Math.pow(Math.max(0, 1 - v1), 9.5);
-            const v2 = Math.abs(Math.sin(nx * 2.6 - ny * 1.4 + turb * 2.6 + 1.4));
-            const vein2 = Math.pow(Math.max(0, 1 - v2), 14);
-            const vGold = Math.abs(Math.sin(nx * 1.5 + ny * 0.85 + turb * 3.1 + 0.11));
-            const goldVein = Math.pow(Math.max(0, 1 - vGold), 22);
-
-            const slateMix = Math.min(1, vein1 * 0.62 + vein2 * 0.34);
-            r = r * (1 - slateMix) + 122 * slateMix;
-            gr = gr * (1 - slateMix) + 116 * slateMix;
-            b = b * (1 - slateMix) + 112 * slateMix;
-
-            if (goldVein > 0.05) {
-              const gm = Math.min(0.75, goldVein * 0.85);
-              r = r * (1 - gm) + 216 * gm;
-              gr = gr * (1 - gm) + 178 * gm;
-              b = b * (1 - gm) + 86 * gm;
-            }
-
-            const idx = (y * size + x) * 4;
-            d[idx] = Math.max(0, Math.min(255, Math.round(r)));
-            d[idx + 1] = Math.max(0, Math.min(255, Math.round(gr)));
-            d[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-            d[idx + 3] = 255;
-          }
-        }
-        g.putImageData(img, 0, 0);
-        return c;
+      // Perspective-true 3D plane bilinear UV mapper (keeps veins, bevels & facets locked to 3D faces at all 360°)
+      function bilerp(p00, p10, p11, p01, u, v) {
+        const tx = p00.x + (p10.x - p00.x) * u;
+        const ty = p00.y + (p10.y - p00.y) * u;
+        const bx = p01.x + (p11.x - p01.x) * u;
+        const by = p01.y + (p11.y - p01.y) * u;
+        return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
       }
 
-      function buildBrushedMetalTexture() {
-        const size = 128;
-        const c = document.createElement("canvas");
-        c.width = size;
-        c.height = size;
-        const g = c.getContext("2d");
-        g.clearRect(0, 0, size, size);
-        for (let y = 0; y < size; y++) {
-          const v = Math.sin(y * 1.7) * 0.5 + Math.cos(y * 4.3) * 0.5;
-          g.fillStyle = v > 0
-            ? `rgba(255, 248, 214, ${(v * 0.12).toFixed(3)})`
-            : `rgba(74, 46, 8, ${(-v * 0.12).toFixed(3)})`;
-          g.fillRect(0, y, size, 1);
-        }
-        g.strokeStyle = "rgba(255, 250, 226, 0.09)";
-        g.lineWidth = 1;
-        for (let i = -size; i < size * 2; i += 9) {
-          g.beginPath();
-          g.moveTo(i, 0);
-          g.lineTo(i + 34, size);
-          g.stroke();
-        }
-        return c;
-      }
-
-      function buildStoneGrainTexture() {
-        const size = 128;
-        const c = document.createElement("canvas");
-        c.width = size;
-        c.height = size;
-        const g = c.getContext("2d");
-        const img = g.createImageData(size, size);
-        const d = img.data;
-        let seed = 1337;
-        for (let i = 0; i < size * size; i++) {
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          const n = (seed >>> 24) & 255;
-          const isLight = n > 142;
-          const idx = i * 4;
-          d[idx] = isLight ? 255 : 8;
-          d[idx + 1] = isLight ? 250 : 6;
-          d[idx + 2] = isLight ? 240 : 14;
-          d[idx + 3] = Math.abs(n - 128) > 48 ? 14 : 0;
-        }
-        g.putImageData(img, 0, 0);
-        return c;
-      }
-
-      const MATERIAL_CANVASES = {
-        marble: buildMarbleTexture(),
-        gold: buildBrushedMetalTexture(),
-        obsidian: buildStoneGrainTexture()
-      };
-
-      const PATTERN_CACHE = new WeakMap();
-      function getMaterialPattern(targetCtx, key) {
-        let map = PATTERN_CACHE.get(targetCtx);
-        if (!map) {
-          map = {};
-          PATTERN_CACHE.set(targetCtx, map);
-        }
-        if (!map[key]) {
-          map[key] = targetCtx.createPattern(MATERIAL_CANVASES[key], "repeat");
-        }
-        return map[key];
+      // Deterministic pseudo-random helper per block level
+      function levelRand(level, salt) {
+        const x = Math.sin((level + 1) * 127.1 + salt * 311.7) * 43758.5453;
+        return x - Math.floor(x);
       }
 
       function blockColor(level, special = null) {
         if (special === "gold" || selectedSkin === "goldleaf") {
-          const shift = (level * 2.5) % 10;
+          const shift = (level * 2) % 8;
           return {
-            topA: `hsl(${46 + shift * 0.25}, 90%, 76%)`,
-            topMid: `hsl(${41 + shift * 0.25}, 80%, 58%)`,
-            topB: `hsl(${36 + shift * 0.25}, 74%, 46%)`,
-            leftA: `hsl(${40 + shift * 0.25}, 74%, 50%)`,
-            leftB: `hsl(${34 + shift * 0.25}, 68%, 31%)`,
-            rightA: `hsl(${35 + shift * 0.25}, 68%, 36%)`,
-            rightB: `hsl(${29 + shift * 0.25}, 64%, 20%)`,
-            edge: "rgba(255, 248, 210, 0.7)",
-            ridge: "rgba(255, 253, 236, 0.9)",
+            topA: `hsl(${44 + shift * 0.2}, 84%, 72%)`,
+            topSpec: `hsl(${48 + shift * 0.2}, 96%, 90%)`,
+            topMid: `hsl(${40 + shift * 0.2}, 78%, 56%)`,
+            topB: `hsl(${35 + shift * 0.2}, 72%, 40%)`,
+            leftA: `hsl(${41 + shift * 0.2}, 74%, 52%)`,
+            leftB: `hsl(${35 + shift * 0.2}, 68%, 34%)`,
+            rightA: `hsl(${36 + shift * 0.2}, 68%, 36%)`,
+            rightB: `hsl(${30 + shift * 0.2}, 64%, 22%)`,
+            edge: "rgba(255, 246, 206, 0.68)",
+            ridge: "rgba(255, 252, 234, 0.92)",
             skin: "goldleaf"
           };
         }
 
         if (selectedSkin === "marble") {
-          const warmth = (level * 5) % 18;
+          const warm = (level * 3) % 10;
           return {
-            topA: `hsl(${36 + warmth * 0.25}, 24%, 93%)`,
-            topB: `hsl(${32 + warmth * 0.25}, 18%, 82%)`,
-            leftA: `hsl(${30 + warmth * 0.25}, 14%, 74%)`,
-            leftB: `hsl(${28 + warmth * 0.25}, 12%, 62%)`,
-            rightA: `hsl(${26 + warmth * 0.25}, 12%, 56%)`,
-            rightB: `hsl(${24 + warmth * 0.25}, 12%, 44%)`,
-            edge: "rgba(236, 208, 134, 0.5)",
-            ridge: "rgba(255, 253, 248, 0.88)",
+            topA: `hsl(${38 + warm * 0.2}, 26%, 95%)`,
+            topB: `hsl(${34 + warm * 0.2}, 20%, 87%)`,
+            leftA: `hsl(${33 + warm * 0.2}, 15%, 80%)`,
+            leftB: `hsl(${30 + warm * 0.2}, 13%, 70%)`,
+            rightA: `hsl(${29 + warm * 0.2}, 12%, 62%)`,
+            rightB: `hsl(${27 + warm * 0.2}, 12%, 50%)`,
+            edge: "rgba(255, 253, 248, 0.72)",
+            ridge: "rgba(255, 255, 252, 0.95)",
             skin: "marble"
           };
         }
@@ -1728,16 +1622,20 @@
         const sat = t.satBase + Math.sin(level * 0.28) * 10;
 
         if (selectedSkin === "prism") {
+          const gemHue = (195 + level * 14) % 360;
           return {
-            hue,
-            topA: `hsla(${hue}, ${Math.min(90, sat + 20)}%, 78%, 0.62)`,
-            topB: `hsla(${(hue + 22) % 360}, ${sat + 14}%, 58%, 0.42)`,
-            leftA: `hsla(${hue}, ${sat + 16}%, 58%, 0.46)`,
-            leftB: `hsla(${(hue + 14) % 360}, ${sat + 10}%, 36%, 0.3)`,
-            rightA: `hsla(${(hue + 10) % 360}, ${sat + 16}%, 44%, 0.4)`,
-            rightB: `hsla(${(hue + 18) % 360}, ${sat + 10}%, 24%, 0.26)`,
-            edge: `hsla(${(hue + 12) % 360}, 92%, 90%, 0.76)`,
-            ridge: "rgba(255, 255, 255, 0.9)",
+            hue: gemHue,
+            topA: `hsla(${gemHue}, 84%, 76%, 0.76)`,
+            topB: `hsla(${(gemHue + 18) % 360}, 76%, 56%, 0.64)`,
+            facetBright: `hsla(${gemHue}, 92%, 88%, 0.52)`,
+            facetMid: `hsla(${(gemHue + 12) % 360}, 78%, 62%, 0.38)`,
+            facetDeep: `hsla(${(gemHue + 24) % 360}, 74%, 38%, 0.48)`,
+            leftA: `hsla(${gemHue}, 76%, 56%, 0.68)`,
+            leftB: `hsla(${(gemHue + 14) % 360}, 72%, 38%, 0.56)`,
+            rightA: `hsla(${(gemHue + 10) % 360}, 74%, 42%, 0.64)`,
+            rightB: `hsla(${(gemHue + 20) % 360}, 70%, 26%, 0.54)`,
+            edge: `hsla(${gemHue}, 96%, 94%, 0.84)`,
+            ridge: "rgba(255, 255, 255, 0.95)",
             skin: "prism"
           };
         }
@@ -1746,12 +1644,12 @@
           hue,
           topA: `hsl(${hue}, ${sat + 6}%, 66%)`,
           topB: `hsl(${(hue + 8) % 360}, ${sat}%, 52%)`,
-          leftA: `hsl(${hue}, ${sat + 4}%, 45%)`,
-          leftB: `hsl(${(hue + 6) % 360}, ${sat + 2}%, 33%)`,
-          rightA: `hsl(${hue}, ${sat + 6}%, 32%)`,
-          rightB: `hsl(${(hue + 6) % 360}, ${sat + 4}%, 21%)`,
-          edge: `hsla(${hue}, ${Math.min(88, sat + 20)}%, 86%, 0.42)`,
-          ridge: `hsla(${hue}, ${Math.min(92, sat + 26)}%, 94%, 0.6)`,
+          leftA: `hsl(${hue}, ${sat + 4}%, 46%)`,
+          leftB: `hsl(${(hue + 6) % 360}, ${sat + 2}%, 34%)`,
+          rightA: `hsl(${hue}, ${sat + 6}%, 33%)`,
+          rightB: `hsl(${(hue + 6) % 360}, ${sat + 4}%, 22%)`,
+          edge: `hsla(${hue}, ${Math.min(88, sat + 18)}%, 86%, 0.42)`,
+          ridge: `hsla(${hue}, ${Math.min(92, sat + 24)}%, 94%, 0.62)`,
           skin: "obsidian"
         };
       }
@@ -1901,6 +1799,73 @@
         };
       }
 
+      function drawMarbleVeinsOnTop(targetCtx, T00, T10, T11, T01, lvl) {
+        const flip = lvl % 2 === 1;
+        const s0 = 0.12 + levelRand(lvl, 1) * 0.42;
+        const s1 = 0.28 + levelRand(lvl, 2) * 0.42;
+        const s2 = 0.35 + levelRand(lvl, 3) * 0.45;
+        const s3 = 0.22 + levelRand(lvl, 4) * 0.56;
+        const s4 = 0.42 + levelRand(lvl, 5) * 0.44;
+
+        const mapPt = (u, v) => (flip ? bilerp(T00, T10, T11, T01, v, u) : bilerp(T00, T10, T11, T01, u, v));
+
+        const pts = [
+          mapPt(0.0, s0),
+          mapPt(0.24, s1),
+          mapPt(0.52, s2),
+          mapPt(0.76, s3),
+          mapPt(1.0, s4)
+        ];
+
+        const traceCurve = (list) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(list[0].x, list[0].y);
+          for (let i = 1; i < list.length - 1; i++) {
+            const mx = (list[i].x + list[i + 1].x) * 0.5;
+            const my = (list[i].y + list[i + 1].y) * 0.5;
+            targetCtx.quadraticCurveTo(list[i].x, list[i].y, mx, my);
+          }
+          const last = list[list.length - 1];
+          targetCtx.lineTo(last.x, last.y);
+        };
+
+        // Soft mineral diffusion shadow beneath primary vein
+        traceCurve(pts);
+        targetCtx.strokeStyle = "rgba(122, 114, 104, 0.14)";
+        targetCtx.lineWidth = 4.2;
+        targetCtx.lineCap = "round";
+        targetCtx.stroke();
+
+        // Crisp primary Carrara dove-grey vein
+        traceCurve(pts);
+        targetCtx.strokeStyle = "rgba(104, 96, 88, 0.42)";
+        targetCtx.lineWidth = 1.15;
+        targetCtx.stroke();
+
+        // Delicate branching capillary vein
+        const branch = [
+          pts[1],
+          mapPt(0.44, Math.min(0.95, s1 + 0.18)),
+          mapPt(0.68, Math.min(0.96, s1 + 0.28)),
+          mapPt(0.92, Math.min(0.98, s1 + 0.22))
+        ];
+        traceCurve(branch);
+        targetCtx.strokeStyle = "rgba(130, 122, 112, 0.28)";
+        targetCtx.lineWidth = 0.85;
+        targetCtx.stroke();
+
+        // Hair-thin brushed gold Kintsugi mineral seam hugging the main fissure
+        const goldPts = [
+          mapPt(0.18, Math.max(0.04, s1 - 0.03)),
+          mapPt(0.48, Math.max(0.04, s2 - 0.025)),
+          mapPt(0.78, Math.max(0.04, s3 - 0.02))
+        ];
+        traceCurve(goldPts);
+        targetCtx.strokeStyle = "rgba(212, 174, 88, 0.68)";
+        targetCtx.lineWidth = 0.95;
+        targetCtx.stroke();
+      }
+
       function drawPrismOn(targetCtx, b, alpha = 1, opts = null) {
         const c = b.colors;
         const ang = opts ? opts.angle : orbitAngle;
@@ -1934,18 +1899,18 @@
         targetCtx.save();
         targetCtx.globalAlpha = alpha;
 
+        // Subtle internal back crystal edge for Prizma depth
         if (isPrism) {
           targetCtx.save();
-          targetCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          targetCtx.strokeStyle = "rgba(255, 255, 255, 0.14)";
           targetCtx.lineWidth = 0.85;
           targetCtx.beginPath();
-          targetCtx.moveTo(B00.x, B00.y);
-          targetCtx.lineTo(B10.x, B10.y);
-          targetCtx.lineTo(B11.x, B11.y);
-          targetCtx.lineTo(B01.x, B01.y);
-          targetCtx.closePath();
           targetCtx.moveTo(T00.x, T00.y);
           targetCtx.lineTo(B00.x, B00.y);
+          targetCtx.moveTo(B00.x, B00.y);
+          targetCtx.lineTo(B10.x, B10.y);
+          targetCtx.moveTo(B00.x, B00.y);
+          targetCtx.lineTo(B01.x, B01.y);
           targetCtx.stroke();
           targetCtx.restore();
         }
@@ -1978,31 +1943,6 @@
             targetCtx.strokeStyle = "rgba(218, 190, 255, 0.62)";
             targetCtx.lineWidth = 1.15;
             targetCtx.stroke();
-          } else if (isMarble) {
-            targetCtx.save();
-            targetCtx.clip();
-            const pat = getMaterialPattern(targetCtx, "marble");
-            if (pat) {
-              targetCtx.save();
-              targetCtx.translate(f.pts[0].x + lvl * 41, f.pts[0].y + lvl * 27);
-              targetCtx.fillStyle = pat;
-              targetCtx.fillRect(-360, -360, 720, 720);
-              targetCtx.restore();
-            } else {
-              targetCtx.fillStyle = isLitSide ? c.leftA : c.rightA;
-              targetCtx.fill();
-            }
-            const glaze = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[2].x, f.pts[2].y);
-            if (isLitSide) {
-              glaze.addColorStop(0, "rgba(28, 22, 34, 0.14)");
-              glaze.addColorStop(1, "rgba(20, 16, 28, 0.30)");
-            } else {
-              glaze.addColorStop(0, "rgba(18, 14, 28, 0.36)");
-              glaze.addColorStop(1, "rgba(12, 9, 22, 0.54)");
-            }
-            targetCtx.fillStyle = glaze;
-            targetCtx.fill();
-            targetCtx.restore();
           } else {
             const grad = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[2].x, f.pts[2].y);
             grad.addColorStop(0, isLitSide ? c.leftA : c.rightA);
@@ -2010,53 +1950,69 @@
             targetCtx.fillStyle = grad;
             targetCtx.fill();
 
-            if (isGold) {
+            if (isMarble) {
+              // Sculpted architectural marble flute line + subtle vein trace on side face
+              const gl = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.0, 0.28);
+              const gr = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 1.0, 0.28);
+              targetCtx.beginPath();
+              targetCtx.moveTo(gl.x, gl.y);
+              targetCtx.lineTo(gr.x, gr.y);
+              targetCtx.strokeStyle = isLitSide ? "rgba(96, 88, 78, 0.22)" : "rgba(42, 36, 30, 0.28)";
+              targetCtx.lineWidth = 0.9;
+              targetCtx.stroke();
+
+              // Delicate diagonal side mineral streak
+              const vu = 0.2 + levelRand(lvl, isLitSide ? 7 : 9) * 0.45;
+              const va = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], vu, 0.0);
+              const vb = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], Math.min(0.95, vu + 0.22), 1.0);
+              targetCtx.beginPath();
+              targetCtx.moveTo(va.x, va.y);
+              targetCtx.lineTo(vb.x, vb.y);
+              targetCtx.strokeStyle = isLitSide ? "rgba(110, 102, 92, 0.28)" : "rgba(70, 62, 54, 0.30)";
+              targetCtx.lineWidth = 1;
+              targetCtx.stroke();
+            } else if (isGold) {
+              // Clean anisotropic metallic highlight band on side face
               targetCtx.save();
               targetCtx.clip();
-              const pat = getMaterialPattern(targetCtx, "gold");
-              if (pat) {
-                targetCtx.fillStyle = pat;
-                targetCtx.fill();
-              }
+              const sheenPos = 0.35 + 0.18 * Math.sin(ang * 2 + (isLitSide ? 0 : 1.4));
               const band = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[1].x, f.pts[1].y);
-              band.addColorStop(0, "rgba(255, 246, 200, 0)");
-              band.addColorStop(0.45, isLitSide ? "rgba(255, 250, 220, 0.30)" : "rgba(255, 240, 180, 0.14)");
-              band.addColorStop(0.6, "rgba(255, 246, 200, 0)");
+              band.addColorStop(Math.max(0, sheenPos - 0.18), "rgba(255, 248, 210, 0)");
+              band.addColorStop(sheenPos, isLitSide ? "rgba(255, 252, 228, 0.42)" : "rgba(255, 244, 192, 0.20)");
+              band.addColorStop(Math.min(1, sheenPos + 0.18), "rgba(255, 248, 210, 0)");
               targetCtx.fillStyle = band;
               targetCtx.fill();
               targetCtx.restore();
-            } else if (isObsidian) {
+            } else if (isPrism) {
+              // Faceted diagonal crystal side reflection
               targetCtx.save();
               targetCtx.clip();
-              const pat = getMaterialPattern(targetCtx, "obsidian");
-              if (pat) {
-                targetCtx.fillStyle = pat;
-                targetCtx.fill();
-              }
+              const sA = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.14, 0.0);
+              const sB = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.38, 0.0);
+              const sC = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.22, 1.0);
+              const sD = bilerp(f.pts[0], f.pts[1], f.pts[2], f.pts[3], 0.02, 1.0);
+              targetCtx.beginPath();
+              targetCtx.moveTo(sA.x, sA.y);
+              targetCtx.lineTo(sB.x, sB.y);
+              targetCtx.lineTo(sC.x, sC.y);
+              targetCtx.lineTo(sD.x, sD.y);
+              targetCtx.closePath();
+              targetCtx.fillStyle = isLitSide ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.09)";
+              targetCtx.fill();
               targetCtx.restore();
-            } else if (isPrism) {
-              if (isLitSide) {
-                targetCtx.save();
-                targetCtx.clip();
-                const sheen = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[1].x, f.pts[1].y);
-                sheen.addColorStop(0.12, "rgba(255, 255, 255, 0)");
-                sheen.addColorStop(0.32, "rgba(255, 255, 255, 0.26)");
-                sheen.addColorStop(0.46, "rgba(255, 255, 255, 0)");
-                targetCtx.fillStyle = sheen;
-                targetCtx.fill();
-                targetCtx.restore();
-              }
+
               targetCtx.strokeStyle = c.edge;
               targetCtx.lineWidth = 0.95;
               targetCtx.stroke();
             }
           }
 
+          // Crisp ambient-occlusion seam at bottom of each block
           if (!b.isPedestal && !isPrism && !isDarkMatter) {
             targetCtx.beginPath();
             targetCtx.moveTo(f.pts[3].x, f.pts[3].y);
             targetCtx.lineTo(f.pts[2].x, f.pts[2].y);
-            targetCtx.strokeStyle = "rgba(6, 5, 12, 0.34)";
+            targetCtx.strokeStyle = isMarble ? "rgba(32, 28, 24, 0.28)" : "rgba(6, 5, 12, 0.36)";
             targetCtx.lineWidth = 1.1;
             targetCtx.stroke();
           }
@@ -2076,96 +2032,158 @@
           targetCtx.strokeStyle = "rgba(243, 215, 131, 0.82)";
           targetCtx.lineWidth = 1.35;
           targetCtx.stroke();
-        } else {
-          if (isMarble) {
-            targetCtx.save();
-            targetCtx.clip();
-            const pat = getMaterialPattern(targetCtx, "marble");
-            if (pat) {
-              targetCtx.save();
-              targetCtx.translate(T00.x + lvl * 53, T00.y + lvl * 31);
-              targetCtx.fillStyle = pat;
-              targetCtx.fillRect(-380, -380, 760, 760);
-              targetCtx.restore();
-            } else {
-              targetCtx.fillStyle = c.topA;
-              targetCtx.fill();
-            }
-            const polish = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
-            polish.addColorStop(0, "rgba(255, 253, 246, 0.24)");
-            polish.addColorStop(0.55, "rgba(255, 250, 240, 0.04)");
-            polish.addColorStop(1, "rgba(62, 52, 46, 0.14)");
-            targetCtx.fillStyle = polish;
-            targetCtx.fill();
-            targetCtx.restore();
-          } else if (isGold) {
-            const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
-            gradTop.addColorStop(0, c.topA);
-            gradTop.addColorStop(0.52, c.topMid || c.topA);
-            gradTop.addColorStop(1, c.topB);
-            targetCtx.fillStyle = gradTop;
-            targetCtx.fill();
+        } else if (isMarble) {
+          // Luminous warm porcelain-ivory top surface
+          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+          gradTop.addColorStop(0, c.topA);
+          gradTop.addColorStop(1, c.topB);
+          targetCtx.fillStyle = gradTop;
+          targetCtx.fill();
 
-            targetCtx.save();
-            targetCtx.clip();
-            const pat = getMaterialPattern(targetCtx, "gold");
-            if (pat) {
-              targetCtx.fillStyle = pat;
-              targetCtx.fill();
-            }
-            const cx = (T00.x + T11.x) * 0.5;
-            const cy = (T00.y + T11.y) * 0.5;
-            const inset = 0.82;
+          targetCtx.save();
+          targetCtx.clip();
+          drawMarbleVeinsOnTop(targetCtx, T00, T10, T11, T01, lvl);
+          // Delicate carved architectural border inset
+          const M00 = bilerp(T00, T10, T11, T01, 0.08, 0.08);
+          const M10 = bilerp(T00, T10, T11, T01, 0.92, 0.08);
+          const M11 = bilerp(T00, T10, T11, T01, 0.92, 0.92);
+          const M01 = bilerp(T00, T10, T11, T01, 0.08, 0.92);
+          targetCtx.beginPath();
+          targetCtx.moveTo(M00.x, M00.y);
+          targetCtx.lineTo(M10.x, M10.y);
+          targetCtx.lineTo(M11.x, M11.y);
+          targetCtx.lineTo(M01.x, M01.y);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "rgba(186, 166, 128, 0.34)";
+          targetCtx.lineWidth = 0.85;
+          targetCtx.stroke();
+          targetCtx.restore();
+        } else if (isGold) {
+          // Anisotropic solid-gold metallic reflection shifting cleanly with orbitAngle
+          const glint = 0.42 + 0.16 * Math.sin(ang * 2);
+          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+          gradTop.addColorStop(0, c.topA);
+          gradTop.addColorStop(Math.max(0.08, glint - 0.14), c.topMid);
+          gradTop.addColorStop(glint, c.topSpec);
+          gradTop.addColorStop(Math.min(0.92, glint + 0.16), c.topMid);
+          gradTop.addColorStop(1, c.topB);
+          targetCtx.fillStyle = gradTop;
+          targetCtx.fill();
+
+          // Milled bullion recessed inner bevel (true 3D UV inset)
+          const G00 = bilerp(T00, T10, T11, T01, 0.13, 0.13);
+          const G10 = bilerp(T00, T10, T11, T01, 0.87, 0.13);
+          const G11 = bilerp(T00, T10, T11, T01, 0.87, 0.87);
+          const G01 = bilerp(T00, T10, T11, T01, 0.13, 0.87);
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(G01.x, G01.y);
+          targetCtx.lineTo(G00.x, G00.y);
+          targetCtx.lineTo(G10.x, G10.y);
+          targetCtx.strokeStyle = "rgba(92, 56, 8, 0.45)";
+          targetCtx.lineWidth = 1.1;
+          targetCtx.stroke();
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(G10.x, G10.y);
+          targetCtx.lineTo(G11.x, G11.y);
+          targetCtx.lineTo(G01.x, G01.y);
+          targetCtx.strokeStyle = "rgba(255, 250, 224, 0.65)";
+          targetCtx.lineWidth = 1.1;
+          targetCtx.stroke();
+        } else if (isPrism) {
+          // Faceted cut-gemstone crystal top: 4 mitered bevel facets + central table
+          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+          gradTop.addColorStop(0, c.topA);
+          gradTop.addColorStop(1, c.topB);
+          targetCtx.fillStyle = gradTop;
+          targetCtx.fill();
+
+          const I00 = bilerp(T00, T10, T11, T01, 0.17, 0.17);
+          const I10 = bilerp(T00, T10, T11, T01, 0.83, 0.17);
+          const I11 = bilerp(T00, T10, T11, T01, 0.83, 0.83);
+          const I01 = bilerp(T00, T10, T11, T01, 0.17, 0.83);
+
+          const drawQuad = (a, p, q, r, fill) => {
             targetCtx.beginPath();
-            targetCtx.moveTo(cx + (T00.x - cx) * inset, cy + (T00.y - cy) * inset);
-            targetCtx.lineTo(cx + (T10.x - cx) * inset, cy + (T10.y - cy) * inset);
-            targetCtx.lineTo(cx + (T11.x - cx) * inset, cy + (T11.y - cy) * inset);
-            targetCtx.lineTo(cx + (T01.x - cx) * inset, cy + (T01.y - cy) * inset);
+            targetCtx.moveTo(a.x, a.y);
+            targetCtx.lineTo(p.x, p.y);
+            targetCtx.lineTo(q.x, q.y);
+            targetCtx.lineTo(r.x, r.y);
             targetCtx.closePath();
-            targetCtx.strokeStyle = "rgba(255, 248, 210, 0.42)";
-            targetCtx.lineWidth = 1;
+            targetCtx.fillStyle = fill;
+            targetCtx.fill();
+          };
+
+          // 4 angled bevel facets catching light cleanly
+          drawQuad(T00, T10, I10, I00, c.facetBright);
+          drawQuad(T00, I00, I01, T01, "rgba(255, 255, 255, 0.24)");
+          drawQuad(T10, T11, I11, I10, c.facetDeep);
+          drawQuad(T01, I01, I11, T11, c.facetMid);
+
+          // Crisp white gemstone facet edges
+          targetCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          targetCtx.lineWidth = 0.85;
+          targetCtx.beginPath();
+          targetCtx.moveTo(I00.x, I00.y);
+          targetCtx.lineTo(I10.x, I10.y);
+          targetCtx.lineTo(I11.x, I11.y);
+          targetCtx.lineTo(I01.x, I01.y);
+          targetCtx.closePath();
+          targetCtx.moveTo(T00.x, T00.y); targetCtx.lineTo(I00.x, I00.y);
+          targetCtx.moveTo(T10.x, T10.y); targetCtx.lineTo(I10.x, I10.y);
+          targetCtx.moveTo(T11.x, T11.y); targetCtx.lineTo(I11.x, I11.y);
+          targetCtx.moveTo(T01.x, T01.y); targetCtx.lineTo(I01.x, I01.y);
+          targetCtx.stroke();
+        } else {
+          // Obsidyen & Pedestal: clean matte architectural stone planes
+          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+          gradTop.addColorStop(0, c.topA);
+          gradTop.addColorStop(1, c.topB);
+          targetCtx.fillStyle = gradTop;
+          targetCtx.fill();
+
+          if (isObsidian) {
+            const O00 = bilerp(T00, T10, T11, T01, 0.06, 0.06);
+            const O10 = bilerp(T00, T10, T11, T01, 0.94, 0.06);
+            const O11 = bilerp(T00, T10, T11, T01, 0.94, 0.94);
+            const O01 = bilerp(T00, T10, T11, T01, 0.06, 0.94);
+            targetCtx.beginPath();
+            targetCtx.moveTo(O00.x, O00.y);
+            targetCtx.lineTo(O10.x, O10.y);
+            targetCtx.lineTo(O11.x, O11.y);
+            targetCtx.lineTo(O01.x, O01.y);
+            targetCtx.closePath();
+            targetCtx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+            targetCtx.lineWidth = 0.85;
             targetCtx.stroke();
-            targetCtx.restore();
-          } else {
-            const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
-            gradTop.addColorStop(0, c.topA);
-            gradTop.addColorStop(1, c.topB);
-            targetCtx.fillStyle = gradTop;
-            targetCtx.fill();
-
-            if (isObsidian) {
-              targetCtx.save();
-              targetCtx.clip();
-              const pat = getMaterialPattern(targetCtx, "obsidian");
-              if (pat) {
-                targetCtx.fillStyle = pat;
-                targetCtx.fill();
-              }
-              targetCtx.restore();
-            } else if (isPrism) {
-              targetCtx.save();
-              targetCtx.clip();
-              const glint = targetCtx.createLinearGradient(T01.x, T01.y, T10.x, T10.y);
-              glint.addColorStop(0.18, "rgba(255, 255, 255, 0)");
-              glint.addColorStop(0.36, "rgba(255, 255, 255, 0.34)");
-              glint.addColorStop(0.46, "rgba(255, 255, 255, 0.04)");
-              glint.addColorStop(0.64, "rgba(255, 255, 255, 0.16)");
-              glint.addColorStop(0.76, "rgba(255, 255, 255, 0)");
-              targetCtx.fillStyle = glint;
-              targetCtx.fill();
-              targetCtx.restore();
-            }
           }
+        }
 
+        if (!isDarkMatter) {
+          // Landing flash sheen overlay
           if (b.flash && b.flash > 0) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(T00.x, T00.y);
+            targetCtx.lineTo(T10.x, T10.y);
+            targetCtx.lineTo(T11.x, T11.y);
+            targetCtx.lineTo(T01.x, T01.y);
+            targetCtx.closePath();
             targetCtx.fillStyle = b.flashGold
-              ? `rgba(255, 241, 184, ${(b.flash * 0.65).toFixed(3)})`
-              : `rgba(255, 255, 255, ${(b.flash * 0.38).toFixed(3)})`;
+              ? `rgba(255, 241, 184, ${(b.flash * 0.6).toFixed(3)})`
+              : `rgba(255, 255, 255, ${(b.flash * 0.34).toFixed(3)})`;
             targetCtx.fill();
           }
 
+          // Clean outer diamond rim
+          targetCtx.beginPath();
+          targetCtx.moveTo(T00.x, T00.y);
+          targetCtx.lineTo(T10.x, T10.y);
+          targetCtx.lineTo(T11.x, T11.y);
+          targetCtx.lineTo(T01.x, T01.y);
+          targetCtx.closePath();
           targetCtx.strokeStyle = c.edge;
-          targetCtx.lineWidth = isPrism ? 1.3 : 1;
+          targetCtx.lineWidth = isPrism ? 1.25 : 0.95;
           targetCtx.stroke();
 
           if (Math.abs(ang) < 0.05) {
@@ -2174,7 +2192,7 @@
             targetCtx.lineTo(T11.x, T11.y);
             targetCtx.lineTo(T10.x, T10.y);
             targetCtx.strokeStyle = c.ridge;
-            targetCtx.lineWidth = isGold || isMarble ? 1.45 : 1.25;
+            targetCtx.lineWidth = isGold || isMarble ? 1.4 : 1.2;
             targetCtx.stroke();
           }
         }
