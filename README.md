@@ -32,6 +32,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 | Etiket | Özet |
 | :--- | :--- |
 | `v2.0.0-full-cosmic-edition` | 3 oyun modu, 4 açılabilir doku, her 10 katta Kozmik Olaylar, Son Anda slow-mo, Günlük Görev, 360° kule döndürme, 1080×1920 Story PNG, Kozmos Noktürn ambiyans müziği ve Global/Yerel Sıralama Tablosu |
+| `v2.0.1-procedural-luxury-materials` | Üstteki 360° sürükleme ipucu bandı kaldırıldı; tüm 4 blok dokusu (Calacatta Altın Mermer, iç derinlikli Cam Prizma, fırçalanmış Altın Varak külçe çerçevesi ve saten Obsidyen taş dokusu + önizleme şeritleri) prosedürel dokularla yenilendi |
 | `v1.1.1-unobstructed-gameover-tower` | Oyun sonunda büyük skor gizlenir; kule kartın dışında %100 engelsiz çerçevelenir |
 | `v1.1.0-modern-visuals-and-hud-fix` | HUD çakışma düzeltmesi, 3 canlı tema, gradyanlı 2.5D bloklar, temas gölgesi ve parçacıklar |
 | `v1.0.4-fix-hidden-overlay-click` | Gizli kart tıklama hatası düzeltmesi |

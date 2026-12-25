@@ -310,37 +310,6 @@
       color: #dfd0ff;
     }
 
-    /* Orbit hint on Game Over */
-    .orbit-hint {
-      position: fixed;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(14, 13, 22, 0.65);
-      backdrop-filter: blur(10px);
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      z-index: 11;
-      white-space: nowrap;
-    }
-
-    .orbit-hint.visible {
-      opacity: 1;
-    }
-
-    @media (min-width: 840px) {
-      .orbit-hint.visible {
-        left: 33%;
-      }
-    }
-
     /* Start & Game Over Overlay */
     .overlay {
       position: fixed;
@@ -506,6 +475,33 @@
     .seg-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .skin-swatch {
+      width: 24px;
+      height: 7px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .swatch-obsidian {
+      background: linear-gradient(120deg, #c9a354, #4c3b64);
+    }
+
+    .swatch-prism {
+      background: linear-gradient(120deg, rgba(168, 236, 255, 0.9), rgba(148, 132, 255, 0.55), rgba(255, 255, 255, 0.85));
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .swatch-marble {
+      background: linear-gradient(115deg, #f6f2ea 0%, #ded7cc 42%, #c9a658 48%, #f2ede4 56%, #9b9288 84%, #f4efe6 100%);
+      border-color: rgba(232, 198, 114, 0.55);
+    }
+
+    .swatch-goldleaf {
+      background: linear-gradient(110deg, #b88022 0%, #f9e39a 45%, #d69f34 72%, #fff3c7 100%);
+      border-color: rgba(255, 244, 198, 0.65);
     }
 
     /* Daily Challenge Strip */
@@ -922,8 +918,6 @@
     </div>
   </div>
 
-  <div id="orbitHint" class="orbit-hint">↔ Kuleyi 360° çevirmek için sürükle</div>
-
   <div id="overlay" class="overlay">
     <div id="startCard" class="card">
       <div class="card-kicker">Kozmik Denge Oyunu</div>
@@ -955,10 +949,10 @@
           <span id="skinHint">Obsidyen</span>
         </div>
         <div class="seg-row skins" id="skinSelector">
-          <button type="button" class="seg-btn active" data-skin="obsidian">Obsidyen<small>Açık</small></button>
-          <button type="button" class="seg-btn" data-skin="prism">Prizma<small>Rekor 8+</small></button>
-          <button type="button" class="seg-btn" data-skin="marble">Mermer<small>Rekor 18+</small></button>
-          <button type="button" class="seg-btn" data-skin="goldleaf">Altın<small>Rekor 30+</small></button>
+          <button type="button" class="seg-btn active" data-skin="obsidian"><span class="skin-swatch swatch-obsidian" aria-hidden="true"></span>Obsidyen<small>Açık</small></button>
+          <button type="button" class="seg-btn" data-skin="prism"><span class="skin-swatch swatch-prism" aria-hidden="true"></span>Prizma<small>Rekor 8+</small></button>
+          <button type="button" class="seg-btn" data-skin="marble"><span class="skin-swatch swatch-marble" aria-hidden="true"></span>Mermer<small>Rekor 18+</small></button>
+          <button type="button" class="seg-btn" data-skin="goldleaf"><span class="skin-swatch swatch-goldleaf" aria-hidden="true"></span>Altın<small>Rekor 30+</small></button>
         </div>
       </div>
 
@@ -1032,7 +1026,6 @@
       const comboEl = document.getElementById("comboBadge");
       const eventPill = document.getElementById("eventPill");
       const milestoneToast = document.getElementById("milestoneToast");
-      const orbitHint = document.getElementById("orbitHint");
       const bestEl = document.getElementById("bestScore");
       const rankNameEl = document.getElementById("rankName");
       const rankBarFill = document.getElementById("rankBarFill");
@@ -1555,33 +1548,162 @@
         };
       }
 
+      // Procedural Luxury Material Textures (pre-baked once for silky 60/120fps)
+      function buildMarbleTexture() {
+        const size = 256;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const g = c.getContext("2d");
+        const img = g.createImageData(size, size);
+        const d = img.data;
+
+        for (let y = 0; y < size; y++) {
+          const ny = (y / size) * Math.PI * 2;
+          for (let x = 0; x < size; x++) {
+            const nx = (x / size) * Math.PI * 2;
+            // Seamless multi-octave organic mineral turbulence
+            const turb =
+              Math.sin(nx * 2 + Math.cos(ny * 2)) * 0.52 +
+              Math.sin(nx * 4 - ny * 3 + Math.sin(nx * 2 + ny * 2)) * 0.28 +
+              Math.cos(nx * 7 + ny * 5) * 0.14 +
+              Math.sin(nx * 11 - ny * 9) * 0.06;
+
+            // Soft smoky alabaster base clouds
+            const cloud = 0.5 + 0.5 * Math.sin(nx + ny * 0.7 + turb * 2.2);
+            let r = 236 + cloud * 14;
+            let gr = 231 + cloud * 15;
+            let b = 223 + cloud * 16;
+
+            // Primary charcoal-taupe Carrara/Calacatta marble veins
+            const v1 = Math.abs(Math.sin(nx * 1.5 + ny * 0.85 + turb * 3.1));
+            const vein1 = Math.pow(Math.max(0, 1 - v1), 9.5);
+            // Branching secondary delicate vein
+            const v2 = Math.abs(Math.sin(nx * 2.6 - ny * 1.4 + turb * 2.6 + 1.4));
+            const vein2 = Math.pow(Math.max(0, 1 - v2), 14);
+            // Calacatta subtle brushed gold mineral seam
+            const vGold = Math.abs(Math.sin(nx * 1.5 + ny * 0.85 + turb * 3.1 + 0.11));
+            const goldVein = Math.pow(Math.max(0, 1 - vGold), 22);
+
+            const slateMix = Math.min(1, vein1 * 0.62 + vein2 * 0.34);
+            r = r * (1 - slateMix) + 122 * slateMix;
+            gr = gr * (1 - slateMix) + 116 * slateMix;
+            b = b * (1 - slateMix) + 112 * slateMix;
+
+            if (goldVein > 0.05) {
+              const gm = Math.min(0.75, goldVein * 0.85);
+              r = r * (1 - gm) + 216 * gm;
+              gr = gr * (1 - gm) + 178 * gm;
+              b = b * (1 - gm) + 86 * gm;
+            }
+
+            const idx = (y * size + x) * 4;
+            d[idx] = Math.max(0, Math.min(255, Math.round(r)));
+            d[idx + 1] = Math.max(0, Math.min(255, Math.round(gr)));
+            d[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+            d[idx + 3] = 255;
+          }
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      function buildBrushedMetalTexture() {
+        const size = 128;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const g = c.getContext("2d");
+        g.clearRect(0, 0, size, size);
+        for (let y = 0; y < size; y++) {
+          const v = Math.sin(y * 1.7) * 0.5 + Math.cos(y * 4.3) * 0.5;
+          g.fillStyle = v > 0
+            ? `rgba(255, 248, 214, ${(v * 0.12).toFixed(3)})`
+            : `rgba(74, 46, 8, ${(-v * 0.12).toFixed(3)})`;
+          g.fillRect(0, y, size, 1);
+        }
+        // Subtle diagonal sheen hairlines
+        g.strokeStyle = "rgba(255, 250, 226, 0.09)";
+        g.lineWidth = 1;
+        for (let i = -size; i < size * 2; i += 9) {
+          g.beginPath();
+          g.moveTo(i, 0);
+          g.lineTo(i + 34, size);
+          g.stroke();
+        }
+        return c;
+      }
+
+      function buildStoneGrainTexture() {
+        const size = 128;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const g = c.getContext("2d");
+        const img = g.createImageData(size, size);
+        const d = img.data;
+        let seed = 1337;
+        for (let i = 0; i < size * size; i++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const n = (seed >>> 24) & 255;
+          const isLight = n > 142;
+          const idx = i * 4;
+          d[idx] = isLight ? 255 : 8;
+          d[idx + 1] = isLight ? 250 : 6;
+          d[idx + 2] = isLight ? 240 : 14;
+          d[idx + 3] = Math.abs(n - 128) > 48 ? 14 : 0;
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      const MATERIAL_CANVASES = {
+        marble: buildMarbleTexture(),
+        gold: buildBrushedMetalTexture(),
+        obsidian: buildStoneGrainTexture()
+      };
+
+      const PATTERN_CACHE = new WeakMap();
+      function getMaterialPattern(targetCtx, key) {
+        let map = PATTERN_CACHE.get(targetCtx);
+        if (!map) {
+          map = {};
+          PATTERN_CACHE.set(targetCtx, map);
+        }
+        if (!map[key]) {
+          map[key] = targetCtx.createPattern(MATERIAL_CANVASES[key], "repeat");
+        }
+        return map[key];
+      }
+
       function blockColor(level, special = null) {
         if (special === "gold" || selectedSkin === "goldleaf") {
-          const shift = (level * 3) % 14;
+          const shift = (level * 2.5) % 10;
           return {
-            topA: `hsl(${44 + shift * 0.3}, 86%, 72%)`,
-            topB: `hsl(${38 + shift * 0.3}, 78%, 54%)`,
-            leftA: `hsl(${38 + shift * 0.3}, 72%, 44%)`,
-            leftB: `hsl(${34 + shift * 0.3}, 68%, 30%)`,
-            rightA: `hsl(${34 + shift * 0.3}, 66%, 32%)`,
-            rightB: `hsl(${30 + shift * 0.3}, 62%, 20%)`,
-            edge: "rgba(255, 246, 200, 0.65)",
-            ridge: "rgba(255, 252, 228, 0.85)",
-            skin: special === "gold" ? "goldleaf" : selectedSkin
+            topA: `hsl(${46 + shift * 0.25}, 92%, 78%)`,
+            topMid: `hsl(${41 + shift * 0.25}, 82%, 58%)`,
+            topB: `hsl(${36 + shift * 0.25}, 76%, 46%)`,
+            leftA: `hsl(${40 + shift * 0.25}, 76%, 50%)`,
+            leftB: `hsl(${34 + shift * 0.25}, 70%, 31%)`,
+            rightA: `hsl(${35 + shift * 0.25}, 70%, 36%)`,
+            rightB: `hsl(${29 + shift * 0.25}, 65%, 20%)`,
+            edge: "rgba(255, 248, 210, 0.72)",
+            ridge: "rgba(255, 253, 236, 0.92)",
+            skin: "goldleaf"
           };
         }
 
         if (selectedSkin === "marble") {
-          const tint = (level * 7) % 36;
+          const warmth = (level * 5) % 18;
           return {
-            topA: `hsl(${35 + tint * 0.4}, 24%, 86%)`,
-            topB: `hsl(${32 + tint * 0.4}, 18%, 74%)`,
-            leftA: `hsl(${30 + tint * 0.4}, 15%, 64%)`,
-            leftB: `hsl(${28 + tint * 0.4}, 14%, 52%)`,
-            rightA: `hsl(${26 + tint * 0.4}, 14%, 48%)`,
-            rightB: `hsl(${24 + tint * 0.4}, 14%, 36%)`,
-            edge: "rgba(232, 198, 114, 0.48)",
-            ridge: "rgba(255, 252, 244, 0.78)",
+            topA: `hsl(${36 + warmth * 0.25}, 24%, 93%)`,
+            topB: `hsl(${32 + warmth * 0.25}, 18%, 82%)`,
+            leftA: `hsl(${30 + warmth * 0.25}, 14%, 74%)`,
+            leftB: `hsl(${28 + warmth * 0.25}, 12%, 62%)`,
+            rightA: `hsl(${26 + warmth * 0.25}, 12%, 56%)`,
+            rightB: `hsl(${24 + warmth * 0.25}, 12%, 44%)`,
+            edge: "rgba(236, 208, 134, 0.52)",
+            ridge: "rgba(255, 253, 248, 0.88)",
             skin: "marble"
           };
         }
@@ -1593,14 +1715,15 @@
         if (selectedSkin === "prism") {
           return {
             hue,
-            topA: `hsla(${hue}, ${Math.min(88, sat + 18)}%, 72%, 0.64)`,
-            topB: `hsla(${(hue + 14) % 360}, ${sat + 10}%, 58%, 0.46)`,
-            leftA: `hsla(${hue}, ${sat + 12}%, 54%, 0.46)`,
-            leftB: `hsla(${(hue + 10) % 360}, ${sat + 8}%, 38%, 0.34)`,
-            rightA: `hsla(${hue}, ${sat + 14}%, 42%, 0.4)`,
-            rightB: `hsla(${(hue + 10) % 360}, ${sat + 8}%, 26%, 0.28)`,
-            edge: `hsla(${hue}, 95%, 90%, 0.72)`,
-            ridge: "rgba(255, 255, 255, 0.85)",
+            topA: `hsla(${hue}, ${Math.min(92, sat + 22)}%, 78%, 0.62)`,
+            topB: `hsla(${(hue + 22) % 360}, ${sat + 14}%, 58%, 0.42)`,
+            leftA: `hsla(${hue}, ${sat + 16}%, 58%, 0.46)`,
+            leftB: `hsla(${(hue + 14) % 360}, ${sat + 10}%, 36%, 0.3)`,
+            rightA: `hsla(${(hue + 10) % 360}, ${sat + 16}%, 44%, 0.4)`,
+            rightB: `hsla(${(hue + 18) % 360}, ${sat + 10}%, 24%, 0.26)`,
+            edge: `hsla(${(hue + 12) % 360}, 96%, 92%, 0.78)`,
+            ridge: "rgba(255, 255, 255, 0.92)",
+            caustic: `hsla(${(hue + 48) % 360}, 95%, 82%, 0.55)`,
             skin: "prism"
           };
         }
@@ -1608,13 +1731,13 @@
         return {
           hue,
           topA: `hsl(${hue}, ${sat + 6}%, 66%)`,
-          topB: `hsl(${(hue + 8) % 360}, ${sat}%, 54%)`,
+          topB: `hsl(${(hue + 8) % 360}, ${sat}%, 52%)`,
           leftA: `hsl(${hue}, ${sat + 4}%, 45%)`,
-          leftB: `hsl(${(hue + 6) % 360}, ${sat + 2}%, 34%)`,
+          leftB: `hsl(${(hue + 6) % 360}, ${sat + 2}%, 33%)`,
           rightA: `hsl(${hue}, ${sat + 6}%, 32%)`,
-          rightB: `hsl(${(hue + 6) % 360}, ${sat + 4}%, 22%)`,
-          edge: `hsla(${hue}, ${Math.min(90, sat + 22)}%, 86%, 0.42)`,
-          ridge: `hsla(${hue}, ${Math.min(95, sat + 28)}%, 94%, 0.55)`,
+          rightB: `hsl(${(hue + 6) % 360}, ${sat + 4}%, 21%)`,
+          edge: `hsla(${hue}, ${Math.min(90, sat + 22)}%, 86%, 0.44)`,
+          ridge: `hsla(${hue}, ${Math.min(95, sat + 28)}%, 94%, 0.62)`,
           skin: "obsidian"
         };
       }
@@ -1785,12 +1908,13 @@
         };
       }
 
-      // 360° Rotated Architectural Prism Renderer (supports Obsidyen, Cam Prizma, Mermer, Altın Varak, Dark Matter)
+      // 360° Rotated Architectural Prism Renderer (Luxury Procedural Obsidyen, Cam Prizma, Mermer, Altın Varak, Dark Matter)
       function drawPrismOn(targetCtx, b, alpha = 1, opts = null) {
         const c = b.colors;
         const ang = opts ? opts.angle : orbitAngle;
         const ca = Math.cos(ang);
         const sa = Math.sin(ang);
+        const lvl = b.level ?? 0;
 
         const x0 = b.x;
         const x1 = b.x + b.w;
@@ -1812,9 +1936,28 @@
         const isDarkMatter = b.special === "dark";
         const isPrism = !b.isPedestal && c.skin === "prism" && !isDarkMatter;
         const isMarble = !b.isPedestal && c.skin === "marble" && !isDarkMatter;
+        const isGold = !b.isPedestal && c.skin === "goldleaf" && !isDarkMatter;
+        const isObsidian = !b.isPedestal && !isPrism && !isMarble && !isGold && !isDarkMatter;
 
         targetCtx.save();
         targetCtx.globalAlpha = alpha;
+
+        // For Crystal Prism: draw faint internal back edges first for authentic 3D glass depth
+        if (isPrism) {
+          targetCtx.save();
+          targetCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          targetCtx.lineWidth = 0.85;
+          targetCtx.beginPath();
+          targetCtx.moveTo(B00.x, B00.y);
+          targetCtx.lineTo(B10.x, B10.y);
+          targetCtx.lineTo(B11.x, B11.y);
+          targetCtx.lineTo(B01.x, B01.y);
+          targetCtx.closePath();
+          targetCtx.moveTo(T00.x, T00.y);
+          targetCtx.lineTo(B00.x, B00.y);
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
 
         // Vertical side faces with dynamic 360° backface culling
         const faces = [
@@ -1827,9 +1970,8 @@
         for (const f of faces) {
           const rnx = f.nx * ca - f.nz * sa;
           const rnz = f.nx * sa + f.nz * ca;
-          if (rnx + rnz <= 0.0001) continue; // Culled back face
+          if (rnx + rnz <= 0.0001) continue;
 
-          // Directional lighting: left-camera side brighter than right-camera side
           const lightDot = rnx * -0.707 + rnz * 0.707;
           const isLitSide = lightDot >= 0;
 
@@ -1841,11 +1983,38 @@
           targetCtx.closePath();
 
           if (isDarkMatter) {
-            targetCtx.fillStyle = isLitSide ? "rgba(18, 15, 30, 0.42)" : "rgba(10, 8, 20, 0.56)";
+            targetCtx.fillStyle = isLitSide ? "rgba(18, 15, 30, 0.44)" : "rgba(10, 8, 20, 0.58)";
             targetCtx.fill();
-            targetCtx.strokeStyle = "rgba(218, 190, 255, 0.62)";
+            targetCtx.strokeStyle = "rgba(218, 190, 255, 0.64)";
             targetCtx.lineWidth = 1.15;
             targetCtx.stroke();
+          } else if (isMarble) {
+            // Textured Calacatta Gold Marble side with directional shading
+            targetCtx.save();
+            targetCtx.clip();
+            const pat = getMaterialPattern(targetCtx, "marble");
+            if (pat) {
+              targetCtx.save();
+              targetCtx.translate(f.pts[0].x + lvl * 41, f.pts[0].y + lvl * 27);
+              targetCtx.fillStyle = pat;
+              targetCtx.fillRect(-360, -360, 720, 720);
+              targetCtx.restore();
+            } else {
+              targetCtx.fillStyle = isLitSide ? c.leftA : c.rightA;
+              targetCtx.fill();
+            }
+            // Sculpted architectural lighting glaze over marble veins
+            const glaze = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[2].x, f.pts[2].y);
+            if (isLitSide) {
+              glaze.addColorStop(0, "rgba(28, 22, 34, 0.14)");
+              glaze.addColorStop(1, "rgba(20, 16, 28, 0.30)");
+            } else {
+              glaze.addColorStop(0, "rgba(18, 14, 28, 0.36)");
+              glaze.addColorStop(1, "rgba(12, 9, 22, 0.54)");
+            }
+            targetCtx.fillStyle = glaze;
+            targetCtx.fill();
+            targetCtx.restore();
           } else {
             const grad = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[2].x, f.pts[2].y);
             grad.addColorStop(0, isLitSide ? c.leftA : c.rightA);
@@ -1853,11 +2022,59 @@
             targetCtx.fillStyle = grad;
             targetCtx.fill();
 
-            if (isPrism) {
+            if (isGold) {
+              targetCtx.save();
+              targetCtx.clip();
+              const pat = getMaterialPattern(targetCtx, "gold");
+              if (pat) {
+                targetCtx.fillStyle = pat;
+                targetCtx.fill();
+              }
+              // Vertical metallic specular band across side face
+              const midX = (f.pts[0].x + f.pts[1].x) * 0.5;
+              const band = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[1].x, f.pts[1].y);
+              band.addColorStop(0, "rgba(255, 246, 200, 0)");
+              band.addColorStop(0.45, isLitSide ? "rgba(255, 250, 220, 0.30)" : "rgba(255, 240, 180, 0.14)");
+              band.addColorStop(0.6, "rgba(255, 246, 200, 0)");
+              targetCtx.fillStyle = band;
+              targetCtx.fill();
+              targetCtx.restore();
+            } else if (isObsidian) {
+              targetCtx.save();
+              targetCtx.clip();
+              const pat = getMaterialPattern(targetCtx, "obsidian");
+              if (pat) {
+                targetCtx.fillStyle = pat;
+                targetCtx.fill();
+              }
+              targetCtx.restore();
+            } else if (isPrism) {
+              // Diagonal crystal sheen band on lit glass side
+              if (isLitSide) {
+                targetCtx.save();
+                targetCtx.clip();
+                const sheen = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[1].x, f.pts[1].y);
+                sheen.addColorStop(0.12, "rgba(255, 255, 255, 0)");
+                sheen.addColorStop(0.32, "rgba(255, 255, 255, 0.26)");
+                sheen.addColorStop(0.46, "rgba(255, 255, 255, 0)");
+                targetCtx.fillStyle = sheen;
+                targetCtx.fill();
+                targetCtx.restore();
+              }
               targetCtx.strokeStyle = c.edge;
-              targetCtx.lineWidth = 0.9;
+              targetCtx.lineWidth = 0.95;
               targetCtx.stroke();
             }
+          }
+
+          // Subtle ambient-occlusion contact seam along bottom edge of each slab
+          if (!b.isPedestal && !isPrism && !isDarkMatter) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(f.pts[3].x, f.pts[3].y);
+            targetCtx.lineTo(f.pts[2].x, f.pts[2].y);
+            targetCtx.strokeStyle = "rgba(6, 5, 12, 0.34)";
+            targetCtx.lineWidth = 1.1;
+            targetCtx.stroke();
           }
         }
 
@@ -1876,42 +2093,87 @@
           targetCtx.lineWidth = 1.35;
           targetCtx.stroke();
         } else {
-          const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
-          gradTop.addColorStop(0, c.topA);
-          gradTop.addColorStop(1, c.topB);
-          targetCtx.fillStyle = gradTop;
-          targetCtx.fill();
-
-          // Marble delicate golden vein lines clipped to top diamond
           if (isMarble) {
             targetCtx.save();
             targetCtx.clip();
-            targetCtx.strokeStyle = "rgba(214, 178, 96, 0.34)";
-            targetCtx.lineWidth = 1.1;
-            targetCtx.beginPath();
-            targetCtx.moveTo(T00.x + (T10.x - T00.x) * 0.25, T00.y + (T10.y - T00.y) * 0.25);
-            targetCtx.quadraticCurveTo(
-              (T00.x + T11.x) * 0.5 + 8,
-              (T00.y + T11.y) * 0.5 - 4,
-              T01.x + (T11.x - T01.x) * 0.72,
-              T01.y + (T11.y - T01.y) * 0.72
-            );
-            targetCtx.stroke();
-            targetCtx.restore();
-          }
-
-          // Prism subtle internal glass refraction glint
-          if (isPrism) {
-            targetCtx.save();
-            targetCtx.clip();
-            targetCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
-            targetCtx.beginPath();
-            targetCtx.moveTo(T00.x, T00.y);
-            targetCtx.lineTo(T10.x, T10.y);
-            targetCtx.lineTo((T10.x + T01.x) * 0.5, (T10.y + T01.y) * 0.5);
-            targetCtx.closePath();
+            const pat = getMaterialPattern(targetCtx, "marble");
+            if (pat) {
+              targetCtx.save();
+              targetCtx.translate(T00.x + lvl * 53, T00.y + lvl * 31);
+              targetCtx.fillStyle = pat;
+              targetCtx.fillRect(-380, -380, 760, 760);
+              targetCtx.restore();
+            } else {
+              targetCtx.fillStyle = c.topA;
+              targetCtx.fill();
+            }
+            // Polished stone specular glaze across top diamond
+            const polish = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+            polish.addColorStop(0, "rgba(255, 253, 246, 0.24)");
+            polish.addColorStop(0.55, "rgba(255, 250, 240, 0.04)");
+            polish.addColorStop(1, "rgba(62, 52, 46, 0.14)");
+            targetCtx.fillStyle = polish;
             targetCtx.fill();
             targetCtx.restore();
+          } else if (isGold) {
+            const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+            gradTop.addColorStop(0, c.topA);
+            gradTop.addColorStop(0.52, c.topMid || c.topA);
+            gradTop.addColorStop(1, c.topB);
+            targetCtx.fillStyle = gradTop;
+            targetCtx.fill();
+
+            targetCtx.save();
+            targetCtx.clip();
+            const pat = getMaterialPattern(targetCtx, "gold");
+            if (pat) {
+              targetCtx.fillStyle = pat;
+              targetCtx.fill();
+            }
+            // Recessed minted gold ingot inner bevel frame
+            const cx = (T00.x + T11.x) * 0.5;
+            const cy = (T00.y + T11.y) * 0.5;
+            const inset = 0.82;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx + (T00.x - cx) * inset, cy + (T00.y - cy) * inset);
+            targetCtx.lineTo(cx + (T10.x - cx) * inset, cy + (T10.y - cy) * inset);
+            targetCtx.lineTo(cx + (T11.x - cx) * inset, cy + (T11.y - cy) * inset);
+            targetCtx.lineTo(cx + (T01.x - cx) * inset, cy + (T01.y - cy) * inset);
+            targetCtx.closePath();
+            targetCtx.strokeStyle = "rgba(255, 248, 210, 0.42)";
+            targetCtx.lineWidth = 1;
+            targetCtx.stroke();
+            targetCtx.restore();
+          } else {
+            const gradTop = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
+            gradTop.addColorStop(0, c.topA);
+            gradTop.addColorStop(1, c.topB);
+            targetCtx.fillStyle = gradTop;
+            targetCtx.fill();
+
+            if (isObsidian) {
+              targetCtx.save();
+              targetCtx.clip();
+              const pat = getMaterialPattern(targetCtx, "obsidian");
+              if (pat) {
+                targetCtx.fillStyle = pat;
+                targetCtx.fill();
+              }
+              targetCtx.restore();
+            } else if (isPrism) {
+              targetCtx.save();
+              targetCtx.clip();
+              // Dual faceted crystal reflection streaks
+              const glint = targetCtx.createLinearGradient(T01.x, T01.y, T10.x, T10.y);
+              glint.addColorStop(0.18, "rgba(255, 255, 255, 0)");
+              glint.addColorStop(0.36, "rgba(255, 255, 255, 0.34)");
+              glint.addColorStop(0.46, "rgba(255, 255, 255, 0.04)");
+              glint.addColorStop(0.64, "rgba(255, 255, 255, 0.16)");
+              glint.addColorStop(0.76, "rgba(255, 255, 255, 0)");
+              targetCtx.fillStyle = glint;
+              targetCtx.fill();
+              targetCtx.restore();
+            }
           }
 
           // Landing flash sheen overlay
@@ -1922,18 +2184,19 @@
             targetCtx.fill();
           }
 
+          // Clean outer diamond rim
           targetCtx.strokeStyle = c.edge;
-          targetCtx.lineWidth = isPrism ? 1.25 : 1;
+          targetCtx.lineWidth = isPrism ? 1.3 : 1;
           targetCtx.stroke();
 
-          // Specular front-most ridge highlight (brightest at gameplay angle)
+          // Specular leading ridge highlight
           if (Math.abs(ang) < 0.05) {
             targetCtx.beginPath();
             targetCtx.moveTo(T01.x, T01.y);
             targetCtx.lineTo(T11.x, T11.y);
             targetCtx.lineTo(T10.x, T10.y);
             targetCtx.strokeStyle = c.ridge;
-            targetCtx.lineWidth = 1.25;
+            targetCtx.lineWidth = isGold || isMarble ? 1.45 : 1.25;
             targetCtx.stroke();
           }
         }
@@ -2116,7 +2379,6 @@
         milestoneToast.textContent = "";
         eventPill.classList.remove("show");
         eventPill.textContent = "";
-        orbitHint.classList.remove("visible");
         updateHUD(false);
       }
 
@@ -2229,30 +2491,30 @@
           const leftPad = 28;
           const rightLimit = Math.max(260, width - cardW - 64);
           const stageW = Math.max(200, rightLimit - leftPad);
-          const topBound = 98;
-          const bottomBound = height - 34;
+          const topBound = 76;
+          const bottomBound = height - 32;
           const stageH = Math.max(180, bottomBound - topBound);
 
           targetOriginX = (leftPad + stageW * 0.5) / width;
           targetOriginY = (topBound + stageH * 0.5) / height;
           targetCamY = (topY + botY) * 0.5;
           targetCamZoom = Math.min(
-            0.92,
-            Math.max(0.22, Math.min((stageH * 0.86) / (worldSpanY * baseScale), (stageW * 0.82) / (worldSpanX * baseScale)))
+            0.94,
+            Math.max(0.22, Math.min((stageH * 0.88) / (worldSpanY * baseScale), (stageW * 0.82) / (worldSpanX * baseScale)))
           );
         } else {
           const cardTop = height - cardH - 18;
-          const topBound = 98;
-          const bottomBound = Math.max(topBound + 130, cardTop - 18);
-          const stageH = Math.max(130, bottomBound - topBound);
+          const topBound = 74;
+          const bottomBound = Math.max(topBound + 140, cardTop - 16);
+          const stageH = Math.max(140, bottomBound - topBound);
           const stageW = width * 0.84;
 
           targetOriginX = 0.5;
           targetOriginY = (topBound + stageH * 0.5) / height;
           targetCamY = (topY + botY) * 0.5;
           targetCamZoom = Math.min(
-            0.85,
-            Math.max(0.2, Math.min((stageH * 0.86) / (worldSpanY * baseScale), stageW / (worldSpanX * baseScale)))
+            0.88,
+            Math.max(0.2, Math.min((stageH * 0.88) / (worldSpanY * baseScale), stageW / (worldSpanX * baseScale)))
           );
         }
       }
@@ -2318,7 +2580,6 @@
         eventPill.classList.remove("show");
         milestoneToast.classList.remove("show");
         scoreStage.classList.add("score-hidden");
-        orbitHint.classList.add("visible");
 
         submitMsg.textContent = "";
         submitMsg.className = "submit-msg";
