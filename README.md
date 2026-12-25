@@ -10,7 +10,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 - **Kıl Payı Kurtarış ("Son Anda!"):** İnce kenarda tutturulduğunda anlık slow-motion ve özel ses efekti.
 - **Günlük Görev & Taç (`♛`):** Her gün otomatik yenilenen hedef.
 - **360° Kule İnceleme:** Oyun bittiğinde kulenin önü tamamen açık çerçevelenir; mouse/parmakla sürükleyip 360° çevrilebilir.
-- **Story PNG İndir (1080×1920):** Kurduğun kulenin, katmanının ve skorunun dikey paylaşım kartını tek tıkla indir.
+- **Fotoğrafını Çek (1080×1920 PNG):** Kurduğun kulenin, katmanının ve skorunun dikey paylaşım fotoğrafını tek tıkla indir.
 - **Kozmos Noktürn Ambiyans & Pentatonik Sentezleyici:** Web Audio API ile sıfır harici ses dosyası.
 - **Global Kozmos & Kişisel En İyi 10 Sıralaması:** Kozmos FastAPI backend'i ile güvenli liderlik tablosu + çevrimdışı yerel sıralama.
 
@@ -34,6 +34,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 | `v2.0.0-full-cosmic-edition` | 3 oyun modu, 4 açılabilir doku, her 10 katta Kozmik Olaylar, Son Anda slow-mo, Günlük Görev, 360° kule döndürme, 1080×1920 Story PNG, Kozmos Noktürn ambiyans müziği ve Global/Yerel Sıralama Tablosu |
 | `v2.0.1-procedural-luxury-materials` | Üstteki 360° sürükleme ipucu bandı kaldırıldı; tüm 4 blok dokusu (Calacatta Altın Mermer, iç derinlikli Cam Prizma, fırçalanmış Altın Varak külçe çerçevesi ve saten Obsidyen taş dokusu + önizleme şeritleri) prosedürel dokularla yenilendi |
 | `v2.0.2-main-menu-navigation` | Üst HUD, oyun sonu kartı ve `Esc` tuşundan tek tıkla Ana Menüye dönüş (`goToMainMenu`) ve ana menüde seçilen blok dokusunun canlı dönen 3 katlı 3D önizlemesi eklendi |
+| `v2.1.0-unslop-redesign` | Tam 9 adımlı Unslop tasarım temizliği: nebula/glow/gradyan buton & metinler kaldırıldı, tek sıcak-obsidyen nötr skalaya ve 16px 1.5px çizgi ikon setine geçildi, tüm etiketler sade cümle düzenine alındı, "Story PNG" → "Fotoğrafını çek" olarak yenilendi |
 | `v1.1.1-unobstructed-gameover-tower` | Oyun sonunda büyük skor gizlenir; kule kartın dışında %100 engelsiz çerçevelenir |
 | `v1.1.0-modern-visuals-and-hud-fix` | HUD çakışma düzeltmesi, 3 canlı tema, gradyanlı 2.5D bloklar, temas gölgesi ve parçacıklar |
 | `v1.0.4-fix-hidden-overlay-click` | Gizli kart tıklama hatası düzeltmesi |

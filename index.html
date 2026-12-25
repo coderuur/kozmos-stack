@@ -5,17 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://*.onrender.com http://127.0.0.1:8000 http://localhost:8000; base-uri 'none'; form-action 'none'; object-src 'none';" />
-  <title>KOZMOS // STACK</title>
+  <title>Kozmos Stack</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a12'/%3E%3Cpolygon points='32,34 52,44 32,54 12,44' fill='%23785c24'/%3E%3Cpolygon points='32,24 50,33 32,42 14,33' fill='%23b58c32'/%3E%3Cpolygon points='32,12 48,20 32,28 16,20' fill='%23f0d27a'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-deep: #07070c;
-      --gold: #e4c167;
-      --gold-soft: rgba(228, 193, 103, 0.34);
-      --ink: #f6f3eb;
-      --muted: rgba(246, 243, 235, 0.6);
-      --border: rgba(255, 255, 255, 0.11);
-      --panel: rgba(14, 13, 22, 0.76);
+      /* One warm-obsidian neutral ramp + single brass accent */
+      --bg-canvas: #0b0a10;
+      --surface-1: #14131b;
+      --surface-2: #1c1a25;
+      --surface-3: #242230;
+      --border: rgba(245, 242, 234, 0.09);
+      --border-strong: rgba(245, 242, 234, 0.18);
+
+      --text-primary: #f5f2ea;
+      --text-secondary: #b6b1a6;
+      --text-muted: #7f7a72;
+
+      --accent: #d8b562;
+      --accent-soft: rgba(216, 181, 98, 0.14);
+      --accent-border: rgba(216, 181, 98, 0.42);
+      --success: #79c99e;
+      --danger: #e28989;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-panel: 16px;
+      --radius-control: 8px;
+      --radius-sm: 6px;
     }
 
     * {
@@ -30,9 +45,23 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-deep);
-      color: var(--ink);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     canvas {
@@ -43,17 +72,28 @@
       cursor: default;
     }
 
-    /* Top HUD */
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    /* Quiet Top Bar — 4px grid */
     .hud-top {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      padding: max(14px, env(safe-area-inset-top)) 18px 0;
+      padding: max(16px, env(safe-area-inset-top)) 20px 0;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       pointer-events: none;
       z-index: 12;
     }
@@ -61,30 +101,32 @@
     .brand {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      min-width: 126px;
+      gap: 4px;
+      min-width: 128px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .brand-title {
-      font-size: 11.5px;
-      letter-spacing: 0.22em;
-      color: var(--gold);
-      font-weight: 700;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
     }
 
-    .daily-crown {
+    .daily-mark {
       display: none;
-      color: #f6dc84;
-      font-size: 12px;
-      filter: drop-shadow(0 0 6px rgba(246, 220, 132, 0.6));
+      color: var(--accent);
+      align-items: center;
     }
 
-    .daily-crown.earned {
-      display: inline;
+    .daily-mark.earned {
+      display: inline-flex;
     }
 
     .rank-wrap {
@@ -94,98 +136,104 @@
     }
 
     .brand-rank {
-      font-size: 11.5px;
-      color: var(--muted);
-      letter-spacing: 0.03em;
+      font-size: 12px;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .brand-rank strong {
-      color: var(--ink);
-      font-weight: 600;
+      color: var(--text-secondary);
+      font-weight: 500;
     }
 
     .rank-bar {
       width: 112px;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(245, 242, 234, 0.1);
       overflow: hidden;
     }
 
     .rank-bar-fill {
       height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #b9933c, #f6de94);
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: var(--accent);
+      transition: transform 0.25s var(--ease);
     }
 
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       pointer-events: auto;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
-    .pill {
+    .hud-stat {
       height: 32px;
-      padding: 0 11px;
-      border-radius: 999px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--border);
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: var(--ink);
-      font-size: 11.5px;
+      background: var(--surface-1);
+      color: var(--text-primary);
+      font-size: 12px;
       font-weight: 500;
-      letter-spacing: 0.03em;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-variant-numeric: tabular-nums;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
 
-    .pill-muted {
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: 0.1em;
+    .hud-stat-label {
+      color: var(--text-muted);
+      font-weight: 400;
     }
 
-    button.pill {
+    .hud-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.1s var(--ease);
     }
 
-    button.pill:hover {
-      border-color: var(--gold-soft);
-      background: rgba(28, 25, 42, 0.9);
+    .hud-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
-    button.pill:active {
-      transform: scale(0.95);
+    .hud-btn:active {
+      transform: scale(0.98);
     }
 
     .theme-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 8px rgba(228, 193, 103, 0.7);
+      background: var(--accent);
     }
 
-    /* Center Score Stack — Zero overlap flex layout */
+    /* Center Score Display — Solid Ink, Zero Gradient Text, Zero Overlap */
     .score-stage {
       position: fixed;
-      top: clamp(60px, 8.8vh, 96px);
+      top: clamp(64px, 9vh, 96px);
       left: 50%;
       transform: translateX(-50%);
-      width: min(92vw, 430px);
+      width: min(92vw, 400px);
       text-align: center;
       pointer-events: none;
       z-index: 10;
@@ -193,124 +241,73 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
     }
 
     .score-stage.score-hidden {
       opacity: 0;
-      transform: translateX(-50%) translateY(-10px);
+      transform: translateX(-50%) translateY(-8px);
     }
 
     .score-value {
-      font-size: clamp(54px, 11vw, 90px);
-      line-height: 0.96;
-      font-weight: 300;
-      letter-spacing: -0.04em;
+      font-size: clamp(56px, 11vw, 88px);
+      line-height: 1;
+      font-weight: 400;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #ffffff 10%, #dfd6c3 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      color: var(--text-primary);
+      transition: transform 0.14s var(--ease), color 0.18s var(--ease);
     }
 
     .score-value.bump {
-      transform: scale(1.1);
+      transform: scale(1.06);
     }
 
     .score-value.perfect-flash {
-      background: linear-gradient(180deg, #fff7d6 0%, #eab950 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      filter: drop-shadow(0 0 24px rgba(234, 185, 80, 0.45));
+      color: var(--accent);
     }
 
     .hud-feedback {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
-      min-height: 22px;
+      gap: 8px;
+      min-height: 28px;
     }
 
-    .combo-badge {
+    .feedback-tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(228, 193, 103, 0.12);
-      border: 1px solid rgba(228, 193, 103, 0.34);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #f3d783;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
       opacity: 0;
-      transform: translateY(4px) scale(0.95);
-      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
       white-space: nowrap;
     }
 
-    .combo-badge.visible {
+    .feedback-tag.show {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
-    .combo-badge:empty {
+    .feedback-tag:empty {
       display: none;
     }
 
-    .event-pill,
-    .milestone-toast {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 0 solid rgba(243, 215, 131, 0.45);
-      background: rgba(18, 16, 28, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #f8e5a4;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-      opacity: 0;
-      transform: translateY(-4px) scale(0.94);
-      max-height: 0;
-      overflow: hidden;
-      transition:
-        opacity 0.26s ease,
-        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-        max-height 0.26s ease,
-        padding 0.26s ease;
-      white-space: nowrap;
+    .feedback-tag.is-accent {
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
-    .event-pill.show,
-    .milestone-toast.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      max-height: 34px;
-      padding: 5px 14px;
-      border-width: 1px;
-    }
-
-    .event-pill.accent-clutch {
-      border-color: rgba(124, 214, 255, 0.55);
-      color: #bcebff;
-    }
-
-    .event-pill.accent-dark {
-      border-color: rgba(196, 165, 255, 0.5);
-      color: #dfd0ff;
-    }
-
-    /* Start & Game Over Overlay */
+    /* Overlay & Quiet Solid Surface Cards */
     .overlay {
       position: fixed;
       inset: 0;
@@ -318,10 +315,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 0 16px max(22px, env(safe-area-inset-bottom));
+      padding: 0 16px max(20px, env(safe-area-inset-bottom));
       pointer-events: none;
       z-index: 20;
-      transition: opacity 0.26s ease, visibility 0.26s ease;
+      transition: opacity 0.22s var(--ease), visibility 0.22s var(--ease);
     }
 
     .overlay.hidden {
@@ -337,103 +334,136 @@
     }
 
     .overlay.overlay-gameover {
-      padding: 0 14px max(14px, env(safe-area-inset-bottom));
+      padding: 0 16px max(16px, env(safe-area-inset-bottom));
     }
 
     .card {
-      width: min(392px, 100%);
-      padding: 20px 20px 18px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-top-color: rgba(243, 215, 131, 0.34);
-      background: linear-gradient(180deg, rgba(22, 20, 34, 0.86), rgba(11, 10, 18, 0.92));
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      text-align: center;
+      width: min(384px, 100%);
+      padding: 20px;
+      border-radius: var(--radius-panel);
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      text-align: left;
       pointer-events: auto;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
-      animation: cardRise 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      animation: cardEnter 0.24s var(--ease);
     }
 
-    @keyframes cardRise {
+    @keyframes cardEnter {
       from {
         opacity: 0;
-        transform: translateY(14px) scale(0.98);
+        transform: translateY(8px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
-    }
-
-    .overlay.overlay-gameover .card {
-      padding: 16px 16px 14px;
     }
 
     @media (min-width: 840px) {
       .overlay.overlay-gameover {
         align-items: flex-end;
         justify-content: center;
-        padding: 0 38px 0 18px;
+        padding: 0 36px 0 16px;
       }
 
       .overlay.overlay-gameover .card {
         width: 360px;
-        padding: 20px 20px 18px;
       }
     }
 
-    .card-kicker {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 5px;
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
     }
 
     .card-title {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 24px;
       font-weight: 400;
-      letter-spacing: 0.01em;
-      margin-bottom: 6px;
-      color: #fbf8f1;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      white-space: nowrap;
     }
 
     .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    /* Daily Challenge Strip */
+    .daily-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .daily-box.done {
+      border-color: rgba(121, 201, 158, 0.35);
+    }
+
+    .daily-text {
       font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--muted);
-      margin-bottom: 12px;
+      color: var(--text-primary);
     }
 
-    .card-desc strong {
-      color: #f3d783;
-      font-weight: 600;
+    .daily-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
     }
 
-    /* Mode & Skin selectors */
+    .daily-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .daily-box.done .daily-status {
+      color: var(--success);
+    }
+
+    /* Mode & Skin Selectors */
     .selector-group {
-      margin-bottom: 11px;
-      text-align: left;
+      margin-bottom: 16px;
     }
 
     .selector-label {
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
+    .selector-label strong {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
     .seg-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 8px;
     }
 
     .seg-row.skins {
@@ -441,240 +471,192 @@
     }
 
     .seg-btn {
-      padding: 7px 6px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--muted);
-      font-size: 11px;
+      padding: 8px 6px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+      gap: 4px;
+      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
     }
 
     .seg-btn small {
-      font-size: 9.5px;
-      opacity: 0.72;
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--text-muted);
     }
 
     .seg-btn:hover:not(:disabled) {
-      border-color: rgba(228, 193, 103, 0.38);
-      color: var(--ink);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
     .seg-btn.active {
-      border-color: rgba(243, 215, 131, 0.65);
-      background: rgba(228, 193, 103, 0.16);
-      color: #f9e6a2;
+      border-color: var(--accent-border);
+      background: var(--surface-3);
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active small {
+      color: var(--accent);
     }
 
     .seg-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
     .skin-swatch {
       width: 24px;
-      height: 7px;
-      border-radius: 999px;
-      margin-bottom: 2px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      height: 6px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .swatch-obsidian {
-      background: linear-gradient(120deg, #c9a354, #4c3b64);
-    }
+    .swatch-obsidian { background: #6b5e85; }
+    .swatch-prism { background: #8cc5e8; }
+    .swatch-marble { background: #e8e2d6; }
+    .swatch-goldleaf { background: #d4ab4e; }
 
-    .swatch-prism {
-      background: linear-gradient(120deg, rgba(168, 236, 255, 0.9), rgba(148, 132, 255, 0.55), rgba(255, 255, 255, 0.85));
-      border-color: rgba(255, 255, 255, 0.6);
-    }
-
-    .swatch-marble {
-      background: linear-gradient(115deg, #f6f2ea 0%, #ded7cc 42%, #c9a658 48%, #f2ede4 56%, #9b9288 84%, #f4efe6 100%);
-      border-color: rgba(232, 198, 114, 0.55);
-    }
-
-    .swatch-goldleaf {
-      background: linear-gradient(110deg, #b88022 0%, #f9e39a 45%, #d69f34 72%, #fff3c7 100%);
-      border-color: rgba(255, 244, 198, 0.65);
-    }
-
-    /* Daily Challenge Strip */
-    .daily-box {
-      padding: 8px 11px;
-      border-radius: 11px;
-      border: 1px solid rgba(228, 193, 103, 0.22);
-      background: rgba(228, 193, 103, 0.06);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .daily-box.done {
-      border-color: rgba(126, 232, 168, 0.4);
-      background: rgba(126, 232, 168, 0.08);
-    }
-
-    .daily-text {
-      font-size: 11.5px;
-      color: var(--ink);
-      line-height: 1.35;
-    }
-
-    .daily-text span {
-      display: block;
-      font-size: 9.5px;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 2px;
-      font-weight: 600;
-    }
-
-    .daily-box.done .daily-text span {
-      color: #8ee8b5;
-    }
-
-    .daily-status {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-
-    .daily-box.done .daily-status {
-      color: #8ee8b5;
-    }
-
-    /* Stats Grid */
+    /* Stats Row (Clean numbers, tabular-nums, zero fluff) */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 11px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .stat-box {
-      padding: 8px 6px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
     }
 
     .stat-label {
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
     }
 
     .stat-val {
-      font-size: 18px;
-      font-weight: 600;
+      font-size: 20px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
-      color: var(--ink);
+      color: var(--text-primary);
+      line-height: 1.1;
     }
 
-    .stat-val.gold {
-      color: #f3d783;
+    .stat-val.accent {
+      color: var(--accent);
     }
 
-    /* Global score submit row */
+    /* Score Submit Row */
     .submit-row {
       display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .name-input {
       flex: 1;
       min-width: 0;
       height: 36px;
-      padding: 0 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(8, 8, 14, 0.72);
-      color: var(--ink);
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
       font-size: 13px;
-      outline: none;
       user-select: text;
+      transition: border-color 0.15s var(--ease);
+    }
+
+    .name-input::placeholder {
+      color: var(--text-muted);
     }
 
     .name-input:focus {
-      border-color: rgba(243, 215, 131, 0.55);
+      border-color: var(--border-strong);
     }
 
     .btn-save {
       height: 36px;
       padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(228, 193, 103, 0.42);
-      background: rgba(228, 193, 103, 0.16);
-      color: #f6e19b;
-      font-size: 11.5px;
-      font-weight: 600;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.18s ease, border-color 0.18s ease;
+      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
     }
 
     .btn-save:hover:not(:disabled) {
-      background: rgba(228, 193, 103, 0.28);
-      border-color: var(--gold);
+      background: var(--surface-3);
+      border-color: var(--accent-border);
     }
 
     .btn-save:disabled {
-      opacity: 0.55;
+      opacity: 0.48;
       cursor: default;
     }
 
     .submit-msg {
-      min-height: 15px;
-      font-size: 11px;
-      color: #8ee8b5;
-      margin-bottom: 8px;
+      min-height: 16px;
+      font-size: 12px;
+      color: var(--success);
+      margin-bottom: 12px;
+    }
+
+    .submit-msg:empty {
+      display: none;
     }
 
     .submit-msg.err {
-      color: #fca5a5;
+      color: var(--danger);
     }
 
-    .btn-row {
+    /* Buttons — Unslop Dark Theme Primary (Off-white with dark ink) + Quiet Secondary */
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-secondary-row {
       display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 7px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .btn-primary {
       width: 100%;
       height: 44px;
-      border-radius: 12px;
-      border: 1px solid rgba(243, 215, 131, 0.5);
-      background: linear-gradient(135deg, rgba(228, 193, 103, 0.34), rgba(186, 141, 52, 0.18));
-      color: #fffaf0;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      background: var(--text-primary);
+      color: #111018;
+      font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.18), inset 0 1px 0 rgba(255, 245, 210, 0.3);
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.16s var(--ease), transform 0.1s var(--ease);
     }
 
     .btn-primary:hover {
-      background: linear-gradient(135deg, rgba(236, 202, 114, 0.46), rgba(196, 150, 58, 0.26));
-      border-color: #f3d783;
-      transform: translateY(-1px);
+      background: #ffffff;
     }
 
     .btn-primary:active {
@@ -682,38 +664,48 @@
     }
 
     .btn-secondary {
-      height: 44px;
-      padding: 0 13px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--ink);
-      font-size: 12px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       white-space: nowrap;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.1s var(--ease);
     }
 
     .btn-secondary:hover {
-      border-color: rgba(243, 215, 131, 0.45);
-      background: rgba(255, 255, 255, 0.09);
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
     }
 
     .hint-line {
-      margin-top: 9px;
-      font-size: 11px;
-      color: var(--muted);
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
     }
 
     .kbd {
       display: inline-block;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      font-size: 10px;
-      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--text-secondary);
       margin: 0 2px;
     }
 
@@ -721,9 +713,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 10, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(7, 6, 10, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -732,7 +722,7 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
+      transition: opacity 0.2s var(--ease), visibility 0.2s var(--ease);
     }
 
     .modal-backdrop.open {
@@ -742,48 +732,56 @@
     }
 
     .modal-panel {
-      width: min(410px, 100%);
-      max-height: min(82vh, 560px);
+      width: min(400px, 100%);
+      max-height: min(82vh, 540px);
       display: flex;
       flex-direction: column;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-top-color: rgba(243, 215, 131, 0.36);
-      background: linear-gradient(180deg, rgba(22, 20, 34, 0.96), rgba(11, 10, 18, 0.98));
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7);
+      border-radius: var(--radius-panel);
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       overflow: hidden;
     }
 
     .modal-head {
-      padding: 16px 18px 12px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--border);
     }
 
     .modal-title {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 20px;
-      color: #f6e19b;
+      font-weight: 400;
+      color: var(--text-primary);
     }
 
     .modal-close {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--ink);
-      font-size: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+    }
+
+    .modal-close:hover {
+      background: var(--surface-3);
+      color: var(--text-primary);
     }
 
     .modal-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 10px 16px 6px;
+      gap: 8px;
+      padding: 12px 16px 8px;
     }
 
     .lb-list {
@@ -791,7 +789,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       min-height: 180px;
     }
 
@@ -799,115 +797,132 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 12.5px;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
     }
 
     .lb-row.top1 {
-      border-color: rgba(243, 215, 131, 0.4);
-      background: rgba(243, 215, 131, 0.09);
+      border-color: var(--accent-border);
+      background: var(--surface-3);
     }
 
     .lb-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
     .lb-rank {
       width: 24px;
-      font-weight: 700;
-      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
       font-variant-numeric: tabular-nums;
-      text-align: center;
+      text-align: right;
+    }
+
+    .lb-row.top1 .lb-rank {
+      color: var(--accent);
     }
 
     .lb-name {
-      font-weight: 600;
-      color: var(--ink);
+      font-weight: 500;
+      color: var(--text-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .lb-meta {
-      font-size: 10.5px;
-      color: var(--muted);
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     .lb-score {
       font-size: 16px;
-      font-weight: 700;
-      color: #f3d783;
+      font-weight: 500;
+      color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
 
+    .lb-row.top1 .lb-score {
+      color: var(--accent);
+    }
+
     .lb-empty {
-      padding: 28px 12px;
+      padding: 32px 16px;
       text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.5;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
     @media (max-width: 560px) {
       .hud-top {
-        padding: max(10px, env(safe-area-inset-top)) 10px 0;
+        padding: max(12px, env(safe-area-inset-top)) 12px 0;
       }
-      .pill {
-        height: 29px;
-        padding: 0 9px;
-        font-size: 10.5px;
+      .hud-btn, .hud-stat {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 11.5px;
       }
       .rank-bar {
         width: 88px;
       }
       .score-stage {
-        top: clamp(68px, 10.5vh, 102px);
+        top: clamp(68px, 10.5vh, 100px);
       }
     }
   </style>
 </head>
 <body>
-  <canvas id="game" aria-label="Kozmos Stack Oyunu"></canvas>
+  <canvas id="game" aria-label="Kozmos Stack oyunu"></canvas>
 
   <header class="hud-top">
     <div class="brand">
-      <div class="brand-title">
-        <span>KOZMOS // STACK</span>
-        <span id="dailyCrown" class="daily-crown" title="Günün görevi tamamlandı">♛</span>
+      <div class="brand-row">
+        <div class="brand-title">Kozmos Stack</div>
+        <span id="dailyCrown" class="daily-mark" title="Günün görevi tamamlandı" aria-label="Günün görevi tamamlandı">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l1-9-4.5 3.5L12 6l-3.5 5.5L4 8l1 9z"/></svg>
+        </span>
       </div>
       <div class="rank-wrap">
-        <div class="brand-rank">Katman: <strong id="rankName">Kıvılcım</strong></div>
+        <div class="brand-rank">Katman <strong id="rankName">Kıvılcım</strong></div>
         <div class="rank-bar" aria-hidden="true">
           <div id="rankBarFill" class="rank-bar-fill"></div>
         </div>
       </div>
     </div>
+
     <div class="hud-actions">
-      <button id="menuBtn" class="pill" type="button" style="display: none;" aria-label="Ana menüye dön">
-        <span>⌂</span>
-        <span>Ana Menü</span>
+      <button id="menuBtn" class="hud-btn" type="button" style="display: none;" aria-label="Ana menüye dön">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>Ana menü</span>
       </button>
-      <div class="pill" title="En yüksek skor">
-        <span class="pill-muted">REKOR</span>
+
+      <div class="hud-stat" title="En yüksek skor">
+        <span class="hud-stat-label">Rekor</span>
         <span id="bestScore">0</span>
       </div>
-      <button id="lbOpenBtn" class="pill" type="button" aria-label="Liderlik tablosunu aç">
-        <span>♛</span>
+
+      <button id="lbOpenBtn" class="hud-btn" type="button" aria-label="Sıralama tablosunu aç">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>
         <span>Sıralama</span>
       </button>
-      <button id="themeToggle" class="pill" type="button" aria-label="Renk temasını değiştir">
-        <span id="themeDot" class="theme-dot"></span>
+
+      <button id="themeToggle" class="hud-btn" type="button" aria-label="Renk temasını değiştir">
+        <span id="themeDot" class="theme-dot" aria-hidden="true"></span>
         <span id="themeLabel">Kozmos</span>
       </button>
-      <button id="soundToggle" class="pill" type="button" aria-label="Sesi aç veya kapat">
-        <span id="soundIcon">♪</span>
+
+      <button id="soundToggle" class="hud-btn" type="button" aria-label="Sesi aç veya kapat">
+        <svg id="soundIconOn" class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg id="soundIconOff" class="icon" viewBox="0 0 24 24" style="display: none;" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
         <span id="soundLabel">Ses</span>
       </button>
     </div>
@@ -916,68 +931,73 @@
   <div id="scoreStage" class="score-stage score-hidden" aria-live="polite">
     <div id="scoreValue" class="score-value">0</div>
     <div class="hud-feedback">
-      <div id="comboBadge" class="combo-badge"></div>
-      <div id="eventPill" class="event-pill"></div>
-      <div id="milestoneToast" class="milestone-toast"></div>
+      <div id="comboBadge" class="feedback-tag is-accent"></div>
+      <div id="eventPill" class="feedback-tag"></div>
+      <div id="milestoneToast" class="feedback-tag is-accent"></div>
     </div>
   </div>
 
   <div id="overlay" class="overlay">
     <div id="startCard" class="card">
-      <div class="card-kicker">Kozmik Denge Oyunu</div>
-      <h1 class="card-title">Kozmos Kulesi</h1>
+      <div class="card-head">
+        <h1 class="card-title">Kozmos Kulesi</h1>
+        <span class="card-meta">Denge oyunu</span>
+      </div>
+      <p class="card-desc">Kayan blokları tam hizada bırak. Üst üste 5 kusursuz hizalama bloğu genişletir.</p>
 
       <div id="dailyBox" class="daily-box">
         <div class="daily-text">
-          <span>Günün Görevi</span>
+          <span>Günün görevi</span>
           <div id="dailyGoalText">Stoa katmanına ulaş</div>
         </div>
-        <div id="dailyStatus" class="daily-status">Bekliyor</div>
+        <div id="dailyStatus" class="daily-status">Aktif</div>
       </div>
 
       <div class="selector-group">
         <div class="selector-label">
-          <span>Oyun Modu</span>
-          <span id="modeHint">Dengeli tempo · 1×</span>
+          <span>Oyun modu</span>
+          <strong id="modeHint">Dengeli tempo, 1×</strong>
         </div>
         <div class="seg-row" id="modeSelector">
-          <button type="button" class="seg-btn active" data-mode="classic">Klasik<small>1× Skor</small></button>
-          <button type="button" class="seg-btn" data-mode="turbo">Turbo<small>2× Skor</small></button>
-          <button type="button" class="seg-btn" data-mode="zen">Zen<small>Sabit Hız</small></button>
+          <button type="button" class="seg-btn active" data-mode="classic">Klasik<small>1× skor</small></button>
+          <button type="button" class="seg-btn" data-mode="turbo">Turbo<small>2× skor</small></button>
+          <button type="button" class="seg-btn" data-mode="zen">Zen<small>Sabit hız</small></button>
         </div>
       </div>
 
       <div class="selector-group">
         <div class="selector-label">
-          <span>Blok Dokusu</span>
-          <span id="skinHint">Obsidyen</span>
+          <span>Blok dokusu</span>
+          <strong id="skinHint">Obsidyen</strong>
         </div>
         <div class="seg-row skins" id="skinSelector">
-          <button type="button" class="seg-btn active" data-skin="obsidian"><span class="skin-swatch swatch-obsidian" aria-hidden="true"></span>Obsidyen<small>Açık</small></button>
+          <button type="button" class="seg-btn active" data-skin="obsidian"><span class="skin-swatch swatch-obsidian" aria-hidden="true"></span>Obsidyen<small>Seçili</small></button>
           <button type="button" class="seg-btn" data-skin="prism"><span class="skin-swatch swatch-prism" aria-hidden="true"></span>Prizma<small>Rekor 8+</small></button>
           <button type="button" class="seg-btn" data-skin="marble"><span class="skin-swatch swatch-marble" aria-hidden="true"></span>Mermer<small>Rekor 18+</small></button>
           <button type="button" class="seg-btn" data-skin="goldleaf"><span class="skin-swatch swatch-goldleaf" aria-hidden="true"></span>Altın<small>Rekor 30+</small></button>
         </div>
       </div>
 
-      <button id="startBtn" class="btn-primary" type="button">Kuleyi Başlat</button>
+      <button id="startBtn" class="btn-primary" type="button">Kuleyi başlat</button>
       <div class="hint-line">
-        <span class="kbd">Space</span> veya dokun · <span class="kbd">T</span> Tema · <span class="kbd">M</span> Ses
+        <span class="kbd">Space</span> veya tıkla · <span class="kbd">T</span> tema · <span class="kbd">M</span> ses
       </div>
     </div>
 
     <div id="gameOverCard" class="card" style="display: none;">
-      <div id="overKicker" class="card-kicker">Kule Tamamlandı</div>
-      <h2 id="overRankTitle" class="card-title">Stoa Katmanı</h2>
+      <div class="card-head">
+        <h2 id="overRankTitle" class="card-title">Stoa Katmanı</h2>
+        <span id="overKicker" class="card-meta">Klasik</span>
+      </div>
       <p id="overQuote" class="card-desc"></p>
 
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-label">Yükseklik</div>
-          <div id="statScore" class="stat-val gold">0</div>
+          <div id="statScore" class="stat-val accent">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">En İyi Seri</div>
+          <div class="stat-label">En iyi seri</div>
           <div id="statCombo" class="stat-val">0</div>
         </div>
         <div class="stat-box">
@@ -987,32 +1007,42 @@
       </div>
 
       <div id="submitRow" class="submit-row">
-        <input id="playerNameInput" class="name-input" type="text" maxlength="20" placeholder="Mahlasın (Sıralama için)" autocomplete="nickname" />
-        <button id="submitScoreBtn" class="btn-save" type="button">Kaydet</button>
+        <input id="playerNameInput" class="name-input" type="text" maxlength="20" placeholder="Mahlasın" autocomplete="nickname" />
+        <button id="submitScoreBtn" class="btn-save" type="button">Skoru kaydet</button>
       </div>
       <div id="submitMsg" class="submit-msg"></div>
 
-      <div class="btn-row">
-        <button id="restartBtn" class="btn-primary" type="button">Tekrar Oyna</button>
-        <button id="overMenuBtn" class="btn-secondary" type="button">Ana Menü</button>
-        <button id="storyBtn" class="btn-secondary" type="button">Story PNG</button>
+      <div class="action-stack">
+        <button id="restartBtn" class="btn-primary" type="button">Tekrar oyna</button>
+        <div class="action-secondary-row">
+          <button id="storyBtn" class="btn-secondary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Fotoğrafını çek</span>
+          </button>
+          <button id="overMenuBtn" class="btn-secondary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span>Ana menü</span>
+          </button>
+        </div>
       </div>
       <div class="hint-line">
-        <span class="kbd">Space</span> / <span class="kbd">R</span> tekrar · <span class="kbd">Esc</span> ana menü
+        <span class="kbd">Space</span> veya <span class="kbd">R</span> tekrar · <span class="kbd">Esc</span> ana menü
       </div>
     </div>
   </div>
 
   <!-- Leaderboard Modal -->
-  <div id="lbModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kozmos Stack Sıralama Tablosu">
+  <div id="lbModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kozmos sıralaması">
     <div class="modal-panel">
       <div class="modal-head">
-        <div class="modal-title">Kozmos Sıralaması</div>
-        <button id="lbCloseBtn" class="modal-close" type="button" aria-label="Kapat">×</button>
+        <div class="modal-title">Kozmos sıralaması</div>
+        <button id="lbCloseBtn" class="modal-close" type="button" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="modal-tabs">
         <button id="lbTabGlobal" class="seg-btn active" type="button">Global Kozmos</button>
-        <button id="lbTabLocal" class="seg-btn" type="button">Kişisel En İyi 10</button>
+        <button id="lbTabLocal" class="seg-btn" type="button">Kişisel en iyi 10</button>
       </div>
       <div id="lbList" class="lb-list"></div>
     </div>
@@ -1065,7 +1095,8 @@
       const storyBtn = document.getElementById("storyBtn");
       const soundToggle = document.getElementById("soundToggle");
       const soundLabel = document.getElementById("soundLabel");
-      const soundIcon = document.getElementById("soundIcon");
+      const soundIconOn = document.getElementById("soundIconOn");
+      const soundIconOff = document.getElementById("soundIconOff");
       const themeToggle = document.getElementById("themeToggle");
       const themeLabel = document.getElementById("themeLabel");
       const themeDot = document.getElementById("themeDot");
@@ -1089,9 +1120,9 @@
 
       // Modes
       const MODES = {
-        classic: { id: "classic", label: "Klasik", hint: "Dengeli tempo · 1×", baseSpeed: 184, speedStep: 6.8, maxSpeed: 415, scoreMult: 1 },
-        turbo:   { id: "turbo",   label: "Turbo",  hint: "Yüksek hız · 2× Skor", baseSpeed: 248, speedStep: 8.6, maxSpeed: 505, scoreMult: 2 },
-        zen:     { id: "zen",     label: "Zen",    hint: "Sabit sakin hız · 1×", baseSpeed: 178, speedStep: 0,   maxSpeed: 178, scoreMult: 1 }
+        classic: { id: "classic", label: "Klasik", hint: "Dengeli tempo, 1×", baseSpeed: 184, speedStep: 6.8, maxSpeed: 415, scoreMult: 1 },
+        turbo:   { id: "turbo",   label: "Turbo",  hint: "Yüksek hız, 2× skor", baseSpeed: 248, speedStep: 8.6, maxSpeed: 505, scoreMult: 2 },
+        zen:     { id: "zen",     label: "Zen",    hint: "Sabit sakin hız", baseSpeed: 178, speedStep: 0,   maxSpeed: 178, scoreMult: 1 }
       };
 
       // Unlockable Skins
@@ -1102,74 +1133,62 @@
         { id: "goldleaf", label: "Altın Varak", req: 30 }
       ];
 
-      // Curated modern themes
+      // Quiet, grounded observatory sky palettes — color lives in the tower, not noisy background blobs
       const THEMES = [
         {
           id: "kozmos",
           label: "Kozmos",
-          dot: "#e4c167",
+          dot: "#d8b562",
           hueStart: 36,
           hueStep: 11,
-          satBase: 54,
-          skyTop: [248, 30, 13],
-          skyMid: [252, 26, 8],
-          skyBot: [250, 24, 4],
-          nebula: "rgba(186, 138, 62, 0.14)",
-          nebula2: "rgba(114, 82, 186, 0.12)",
-          pedestalTop: "#292438",
-          pedestalLeft: "#1b1828",
-          pedestalRight: "#12101c"
+          satBase: 52,
+          skyTop: "#100f18",
+          skyBot: "#09080e",
+          pedestalTop: "#272434",
+          pedestalLeft: "#1b1926",
+          pedestalRight: "#12101a"
         },
         {
           id: "dawn",
           label: "Şafak",
-          dot: "#f28b7d",
+          dot: "#df8b80",
           hueStart: 348,
           hueStep: 9.5,
-          satBase: 64,
-          skyTop: [275, 34, 15],
-          skyMid: [315, 28, 10],
-          skyBot: [250, 26, 5],
-          nebula: "rgba(242, 128, 114, 0.16)",
-          nebula2: "rgba(232, 174, 96, 0.11)",
-          pedestalTop: "#332234",
-          pedestalLeft: "#231726",
-          pedestalRight: "#170f1b"
+          satBase: 58,
+          skyTop: "#17111a",
+          skyBot: "#0b090f",
+          pedestalTop: "#2f2230",
+          pedestalLeft: "#211723",
+          pedestalRight: "#160f18"
         },
         {
           id: "glacier",
           label: "Buzul",
-          dot: "#74d4f7",
-          hueStart: 192,
-          hueStep: 10.5,
-          satBase: 58,
-          skyTop: [214, 42, 14],
-          skyMid: [222, 34, 8],
-          skyBot: [228, 32, 4],
-          nebula: "rgba(96, 198, 240, 0.15)",
-          nebula2: "rgba(98, 116, 224, 0.13)",
-          pedestalTop: "#1d2a3d",
-          pedestalLeft: "#141f2e",
-          pedestalRight: "#0d1521"
+          dot: "#7bc2e0",
+          hueStart: 196,
+          hueStep: 10,
+          satBase: 54,
+          skyTop: "#0e141f",
+          skyBot: "#080b12",
+          pedestalTop: "#1c2738",
+          pedestalLeft: "#141d2b",
+          pedestalRight: "#0d131e"
         }
       ];
 
       // Daily Challenges
       const DAILY_CHALLENGES = [
-        { id: "stoa",    text: "Stoa katmanına (5+ puan) ulaş",         check: (ctx) => ctx.score >= 5 },
-        { id: "streak4", text: "Üst üste 4 kusursuz hizalama yap",      check: (ctx) => ctx.maxStreak >= 4 },
-        { id: "panteon", text: "Panteon katmanına (12+ puan) ulaş",     check: (ctx) => ctx.score >= 12 },
-        { id: "turbo10", text: "Turbo modda en az 10 puana ulaş",       check: (ctx) => ctx.mode === "turbo" && ctx.score >= 10 },
-        { id: "expand",  text: "5× kusursuz seriyle bloğu genişlet",    check: (ctx) => ctx.didExpand },
-        { id: "height16",text: "Tek oyunda 16 yüksekliğe ulaş",         check: (ctx) => ctx.score >= 16 }
+        { id: "stoa",     text: "Stoa katmanına (5+ puan) ulaş",         check: (ctx) => ctx.score >= 5 },
+        { id: "streak4",  text: "Üst üste 4 kusursuz hizalama yap",      check: (ctx) => ctx.maxStreak >= 4 },
+        { id: "panteon",  text: "Panteon katmanına (12+ puan) ulaş",     check: (ctx) => ctx.score >= 12 },
+        { id: "turbo10",  text: "Turbo modda en az 10 puana ulaş",       check: (ctx) => ctx.mode === "turbo" && ctx.score >= 10 },
+        { id: "expand",   text: "5× seriyle bloğu genişlet",             check: (ctx) => ctx.didExpand },
+        { id: "height16", text: "Tek oyunda 16 yüksekliğe ulaş",         check: (ctx) => ctx.score >= 16 }
       ];
 
       function getTodayKey() {
         const d = new Date();
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
 
       function getDailyChallenge() {
@@ -1228,7 +1247,7 @@
         try {
           localStorage.setItem(key, String(val));
         } catch {
-          // Ignore storage quota or sandboxed file:// restrictions
+          // Ignore storage restrictions
         }
       }
 
@@ -1265,9 +1284,7 @@
             safeSet(STORAGE.apiOrigin, fromParam);
             return fromParam;
           }
-        } catch {
-          // Ignore invalid URL query
-        }
+        } catch {}
         const saved = isAllowedApiOrigin(safeGet(STORAGE.apiOrigin, ""));
         if (saved) return saved;
         if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" || window.location.protocol === "file:") {
@@ -1331,10 +1348,8 @@
       let particles = [];
       let windLines = [];
       let stars = [];
-      let motes = [];
 
       let score = 0;
-      let blocksPlaced = 0;
       let achievedNewBest = false;
       let perfectStreak = 0;
       let maxStreak = 0;
@@ -1345,7 +1360,6 @@
       let runDurationMs = 0;
       let scoreSubmitted = false;
 
-      // Cosmic Events state
       let windRemaining = 0;
       let darkRemaining = 0;
       let eventTimer = null;
@@ -1358,8 +1372,8 @@
       let targetCamZoom = 1;
       let camOriginX = 0.5;
       let targetOriginX = 0.5;
-      let camOriginY = 0.42;
-      let targetOriginY = 0.42;
+      let camOriginY = 0.27;
+      let targetOriginY = 0.27;
       let orbitAngle = 0;
       let orbitVelocity = 0;
       let isDraggingOrbit = false;
@@ -1419,9 +1433,9 @@
           oscA.type = "sine";
           oscB.type = "triangle";
           oscC.type = "sine";
-          oscA.frequency.setValueAtTime(146.83, ac.currentTime); // D3
-          oscB.frequency.setValueAtTime(220.00, ac.currentTime); // A3
-          oscC.frequency.setValueAtTime(174.61, ac.currentTime); // F3 (D minor warmth)
+          oscA.frequency.setValueAtTime(146.83, ac.currentTime);
+          oscB.frequency.setValueAtTime(220.00, ac.currentTime);
+          oscC.frequency.setValueAtTime(174.61, ac.currentTime);
           oscB.detune.setValueAtTime(4, ac.currentTime);
           oscC.detune.setValueAtTime(-5, ac.currentTime);
 
@@ -1550,12 +1564,12 @@
           leftB: t.pedestalRight,
           rightA: t.pedestalRight,
           rightB: "#090810",
-          edge: "rgba(243, 215, 131, 0.34)",
-          ridge: "rgba(255, 245, 215, 0.22)"
+          edge: "rgba(245, 242, 234, 0.16)",
+          ridge: "rgba(245, 242, 234, 0.24)"
         };
       }
 
-      // Procedural Luxury Material Textures (pre-baked once for silky 60/120fps)
+      // Pre-baked procedural material textures (Calacatta marble, brushed gold, satin stone)
       function buildMarbleTexture() {
         const size = 256;
         const c = document.createElement("canvas");
@@ -1569,26 +1583,21 @@
           const ny = (y / size) * Math.PI * 2;
           for (let x = 0; x < size; x++) {
             const nx = (x / size) * Math.PI * 2;
-            // Seamless multi-octave organic mineral turbulence
             const turb =
               Math.sin(nx * 2 + Math.cos(ny * 2)) * 0.52 +
               Math.sin(nx * 4 - ny * 3 + Math.sin(nx * 2 + ny * 2)) * 0.28 +
               Math.cos(nx * 7 + ny * 5) * 0.14 +
               Math.sin(nx * 11 - ny * 9) * 0.06;
 
-            // Soft smoky alabaster base clouds
             const cloud = 0.5 + 0.5 * Math.sin(nx + ny * 0.7 + turb * 2.2);
             let r = 236 + cloud * 14;
             let gr = 231 + cloud * 15;
             let b = 223 + cloud * 16;
 
-            // Primary charcoal-taupe Carrara/Calacatta marble veins
             const v1 = Math.abs(Math.sin(nx * 1.5 + ny * 0.85 + turb * 3.1));
             const vein1 = Math.pow(Math.max(0, 1 - v1), 9.5);
-            // Branching secondary delicate vein
             const v2 = Math.abs(Math.sin(nx * 2.6 - ny * 1.4 + turb * 2.6 + 1.4));
             const vein2 = Math.pow(Math.max(0, 1 - v2), 14);
-            // Calacatta subtle brushed gold mineral seam
             const vGold = Math.abs(Math.sin(nx * 1.5 + ny * 0.85 + turb * 3.1 + 0.11));
             const goldVein = Math.pow(Math.max(0, 1 - vGold), 22);
 
@@ -1629,7 +1638,6 @@
             : `rgba(74, 46, 8, ${(-v * 0.12).toFixed(3)})`;
           g.fillRect(0, y, size, 1);
         }
-        // Subtle diagonal sheen hairlines
         g.strokeStyle = "rgba(255, 250, 226, 0.09)";
         g.lineWidth = 1;
         for (let i = -size; i < size * 2; i += 9) {
@@ -1687,15 +1695,15 @@
         if (special === "gold" || selectedSkin === "goldleaf") {
           const shift = (level * 2.5) % 10;
           return {
-            topA: `hsl(${46 + shift * 0.25}, 92%, 78%)`,
-            topMid: `hsl(${41 + shift * 0.25}, 82%, 58%)`,
-            topB: `hsl(${36 + shift * 0.25}, 76%, 46%)`,
-            leftA: `hsl(${40 + shift * 0.25}, 76%, 50%)`,
-            leftB: `hsl(${34 + shift * 0.25}, 70%, 31%)`,
-            rightA: `hsl(${35 + shift * 0.25}, 70%, 36%)`,
-            rightB: `hsl(${29 + shift * 0.25}, 65%, 20%)`,
-            edge: "rgba(255, 248, 210, 0.72)",
-            ridge: "rgba(255, 253, 236, 0.92)",
+            topA: `hsl(${46 + shift * 0.25}, 90%, 76%)`,
+            topMid: `hsl(${41 + shift * 0.25}, 80%, 58%)`,
+            topB: `hsl(${36 + shift * 0.25}, 74%, 46%)`,
+            leftA: `hsl(${40 + shift * 0.25}, 74%, 50%)`,
+            leftB: `hsl(${34 + shift * 0.25}, 68%, 31%)`,
+            rightA: `hsl(${35 + shift * 0.25}, 68%, 36%)`,
+            rightB: `hsl(${29 + shift * 0.25}, 64%, 20%)`,
+            edge: "rgba(255, 248, 210, 0.7)",
+            ridge: "rgba(255, 253, 236, 0.9)",
             skin: "goldleaf"
           };
         }
@@ -1709,7 +1717,7 @@
             leftB: `hsl(${28 + warmth * 0.25}, 12%, 62%)`,
             rightA: `hsl(${26 + warmth * 0.25}, 12%, 56%)`,
             rightB: `hsl(${24 + warmth * 0.25}, 12%, 44%)`,
-            edge: "rgba(236, 208, 134, 0.52)",
+            edge: "rgba(236, 208, 134, 0.5)",
             ridge: "rgba(255, 253, 248, 0.88)",
             skin: "marble"
           };
@@ -1722,15 +1730,14 @@
         if (selectedSkin === "prism") {
           return {
             hue,
-            topA: `hsla(${hue}, ${Math.min(92, sat + 22)}%, 78%, 0.62)`,
+            topA: `hsla(${hue}, ${Math.min(90, sat + 20)}%, 78%, 0.62)`,
             topB: `hsla(${(hue + 22) % 360}, ${sat + 14}%, 58%, 0.42)`,
             leftA: `hsla(${hue}, ${sat + 16}%, 58%, 0.46)`,
             leftB: `hsla(${(hue + 14) % 360}, ${sat + 10}%, 36%, 0.3)`,
             rightA: `hsla(${(hue + 10) % 360}, ${sat + 16}%, 44%, 0.4)`,
             rightB: `hsla(${(hue + 18) % 360}, ${sat + 10}%, 24%, 0.26)`,
-            edge: `hsla(${(hue + 12) % 360}, 96%, 92%, 0.78)`,
-            ridge: "rgba(255, 255, 255, 0.92)",
-            caustic: `hsla(${(hue + 48) % 360}, 95%, 82%, 0.55)`,
+            edge: `hsla(${(hue + 12) % 360}, 92%, 90%, 0.76)`,
+            ridge: "rgba(255, 255, 255, 0.9)",
             skin: "prism"
           };
         }
@@ -1743,8 +1750,8 @@
           leftB: `hsl(${(hue + 6) % 360}, ${sat + 2}%, 33%)`,
           rightA: `hsl(${hue}, ${sat + 6}%, 32%)`,
           rightB: `hsl(${(hue + 6) % 360}, ${sat + 4}%, 21%)`,
-          edge: `hsla(${hue}, ${Math.min(90, sat + 22)}%, 86%, 0.44)`,
-          ridge: `hsla(${hue}, ${Math.min(95, sat + 28)}%, 94%, 0.62)`,
+          edge: `hsla(${hue}, ${Math.min(88, sat + 20)}%, 86%, 0.42)`,
+          ridge: `hsla(${hue}, ${Math.min(92, sat + 26)}%, 94%, 0.6)`,
           skin: "obsidian"
         };
       }
@@ -1753,9 +1760,7 @@
         const t = currentTheme();
         themeLabel.textContent = t.label;
         themeDot.style.background = t.dot;
-        themeDot.style.boxShadow = `0 0 8px ${t.dot}`;
 
-        // Update skin lock buttons
         const skinBtns = skinSelector.querySelectorAll(".seg-btn");
         skinBtns.forEach((btn) => {
           const id = btn.dataset.skin;
@@ -1772,14 +1777,12 @@
         const curSkin = SKINS.find((s) => s.id === selectedSkin);
         skinHint.textContent = curSkin ? curSkin.label : "Obsidyen";
 
-        // Update mode buttons
         const modeBtns = modeSelector.querySelectorAll(".seg-btn");
         modeBtns.forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.mode === selectedMode);
         });
         modeHint.textContent = MODES[selectedMode].hint;
 
-        // Recolor blocks live
         for (let i = 0; i < blocks.length; i++) {
           if (blocks[i].isPedestal) {
             blocks[i].colors = pedestalColors();
@@ -1795,7 +1798,7 @@
       function refreshDailyUI() {
         dailyGoalText.textContent = daily.text;
         dailyBox.classList.toggle("done", dailyCompleted);
-        dailyStatus.textContent = dailyCompleted ? "♛ Tamamlandı" : "Aktif";
+        dailyStatus.textContent = dailyCompleted ? "Tamamlandı" : "Aktif";
         dailyCrown.classList.toggle("earned", dailyCompleted);
       }
 
@@ -1811,14 +1814,14 @@
           dailyCompleted = true;
           safeSet(STORAGE.dailyDone, daily.key);
           refreshDailyUI();
-          showMilestone("♛ Günün Görevi Tamamlandı!");
+          showMilestone("Günün görevi tamamlandı");
         }
       }
 
       function checkSkinUnlocks(prevBest, newBest) {
         for (const s of SKINS) {
           if (s.req > 0 && prevBest < s.req && newBest >= s.req) {
-            showMilestone(`✦ Yeni Doku Açıldı: ${s.label}`);
+            showMilestone(`Yeni doku açıldı: ${s.label}`);
             applyThemeAndSkinUI();
           }
         }
@@ -1826,40 +1829,24 @@
 
       function initAtmosphere() {
         stars = [];
-        const count = Math.min(130, Math.floor((width * height) / 9200));
+        const count = Math.min(84, Math.floor((width * height) / 14000));
         for (let i = 0; i < count; i++) {
-          const depth = Math.random() < 0.35 ? 1 : 0.45;
           stars.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            r: (Math.random() * 1.2 + 0.35) * (depth === 1 ? 1.25 : 0.85),
-            a: Math.random() * 0.55 + 0.16,
-            twinkle: Math.random() * Math.PI * 2,
-            speed: Math.random() * 0.9 + 0.3,
-            depth
-          });
-        }
-
-        motes = [];
-        for (let i = 0; i < 24; i++) {
-          motes.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            r: Math.random() * 2 + 0.8,
-            vy: Math.random() * 12 + 6,
-            drift: Math.random() * Math.PI * 2,
-            a: Math.random() * 0.18 + 0.05
+            r: Math.random() * 1.1 + 0.35,
+            a: Math.random() * 0.36 + 0.1
           });
         }
 
         windLines = [];
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 14; i++) {
           windLines.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            len: 42 + Math.random() * 64,
-            speed: 320 + Math.random() * 220,
-            a: 0.08 + Math.random() * 0.14
+            len: 44 + Math.random() * 58,
+            speed: 320 + Math.random() * 200,
+            a: 0.08 + Math.random() * 0.12
           });
         }
       }
@@ -1882,7 +1869,6 @@
         return Math.max(0.74, Math.min(1.24, minDim / 630));
       }
 
-      // 3D Isometric Projection supporting full 360° orbitAngle
       function projectPoint(wx, wy, wz, opts = null) {
         const useW = opts ? opts.w : width;
         const useH = opts ? opts.h : height;
@@ -1915,7 +1901,6 @@
         };
       }
 
-      // 360° Rotated Architectural Prism Renderer (Luxury Procedural Obsidyen, Cam Prizma, Mermer, Altın Varak, Dark Matter)
       function drawPrismOn(targetCtx, b, alpha = 1, opts = null) {
         const c = b.colors;
         const ang = opts ? opts.angle : orbitAngle;
@@ -1949,7 +1934,6 @@
         targetCtx.save();
         targetCtx.globalAlpha = alpha;
 
-        // For Crystal Prism: draw faint internal back edges first for authentic 3D glass depth
         if (isPrism) {
           targetCtx.save();
           targetCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
@@ -1966,12 +1950,11 @@
           targetCtx.restore();
         }
 
-        // Vertical side faces with dynamic 360° backface culling
         const faces = [
-          { pts: [T10, T11, B11, B10], nx: 1,  nz: 0  }, // +x
-          { pts: [T01, T00, B00, B01], nx: -1, nz: 0  }, // -x
-          { pts: [T01, T11, B11, B01], nx: 0,  nz: 1  }, // +z
-          { pts: [T10, T00, B00, B10], nx: 0,  nz: -1 }  // -z
+          { pts: [T10, T11, B11, B10], nx: 1,  nz: 0  },
+          { pts: [T01, T00, B00, B01], nx: -1, nz: 0  },
+          { pts: [T01, T11, B11, B01], nx: 0,  nz: 1  },
+          { pts: [T10, T00, B00, B10], nx: 0,  nz: -1 }
         ];
 
         for (const f of faces) {
@@ -1992,11 +1975,10 @@
           if (isDarkMatter) {
             targetCtx.fillStyle = isLitSide ? "rgba(18, 15, 30, 0.44)" : "rgba(10, 8, 20, 0.58)";
             targetCtx.fill();
-            targetCtx.strokeStyle = "rgba(218, 190, 255, 0.64)";
+            targetCtx.strokeStyle = "rgba(218, 190, 255, 0.62)";
             targetCtx.lineWidth = 1.15;
             targetCtx.stroke();
           } else if (isMarble) {
-            // Textured Calacatta Gold Marble side with directional shading
             targetCtx.save();
             targetCtx.clip();
             const pat = getMaterialPattern(targetCtx, "marble");
@@ -2010,7 +1992,6 @@
               targetCtx.fillStyle = isLitSide ? c.leftA : c.rightA;
               targetCtx.fill();
             }
-            // Sculpted architectural lighting glaze over marble veins
             const glaze = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[2].x, f.pts[2].y);
             if (isLitSide) {
               glaze.addColorStop(0, "rgba(28, 22, 34, 0.14)");
@@ -2037,8 +2018,6 @@
                 targetCtx.fillStyle = pat;
                 targetCtx.fill();
               }
-              // Vertical metallic specular band across side face
-              const midX = (f.pts[0].x + f.pts[1].x) * 0.5;
               const band = targetCtx.createLinearGradient(f.pts[0].x, f.pts[0].y, f.pts[1].x, f.pts[1].y);
               band.addColorStop(0, "rgba(255, 246, 200, 0)");
               band.addColorStop(0.45, isLitSide ? "rgba(255, 250, 220, 0.30)" : "rgba(255, 240, 180, 0.14)");
@@ -2056,7 +2035,6 @@
               }
               targetCtx.restore();
             } else if (isPrism) {
-              // Diagonal crystal sheen band on lit glass side
               if (isLitSide) {
                 targetCtx.save();
                 targetCtx.clip();
@@ -2074,7 +2052,6 @@
             }
           }
 
-          // Subtle ambient-occlusion contact seam along bottom edge of each slab
           if (!b.isPedestal && !isPrism && !isDarkMatter) {
             targetCtx.beginPath();
             targetCtx.moveTo(f.pts[3].x, f.pts[3].y);
@@ -2114,7 +2091,6 @@
               targetCtx.fillStyle = c.topA;
               targetCtx.fill();
             }
-            // Polished stone specular glaze across top diamond
             const polish = targetCtx.createLinearGradient(T00.x, T00.y, T11.x, T11.y);
             polish.addColorStop(0, "rgba(255, 253, 246, 0.24)");
             polish.addColorStop(0.55, "rgba(255, 250, 240, 0.04)");
@@ -2137,7 +2113,6 @@
               targetCtx.fillStyle = pat;
               targetCtx.fill();
             }
-            // Recessed minted gold ingot inner bevel frame
             const cx = (T00.x + T11.x) * 0.5;
             const cy = (T00.y + T11.y) * 0.5;
             const inset = 0.82;
@@ -2170,7 +2145,6 @@
             } else if (isPrism) {
               targetCtx.save();
               targetCtx.clip();
-              // Dual faceted crystal reflection streaks
               const glint = targetCtx.createLinearGradient(T01.x, T01.y, T10.x, T10.y);
               glint.addColorStop(0.18, "rgba(255, 255, 255, 0)");
               glint.addColorStop(0.36, "rgba(255, 255, 255, 0.34)");
@@ -2183,7 +2157,6 @@
             }
           }
 
-          // Landing flash sheen overlay
           if (b.flash && b.flash > 0) {
             targetCtx.fillStyle = b.flashGold
               ? `rgba(255, 241, 184, ${(b.flash * 0.65).toFixed(3)})`
@@ -2191,12 +2164,10 @@
             targetCtx.fill();
           }
 
-          // Clean outer diamond rim
           targetCtx.strokeStyle = c.edge;
           targetCtx.lineWidth = isPrism ? 1.3 : 1;
           targetCtx.stroke();
 
-          // Specular leading ridge highlight
           if (Math.abs(ang) < 0.05) {
             targetCtx.beginPath();
             targetCtx.moveTo(T01.x, T01.y);
@@ -2258,15 +2229,15 @@
         ctx.lineTo(p3.x, p3.y);
         ctx.closePath();
         ctx.strokeStyle = r.gold
-          ? `rgba(248, 224, 140, ${(inv * 0.92).toFixed(3)})`
-          : `rgba(255, 250, 240, ${(inv * 0.65).toFixed(3)})`;
-        ctx.lineWidth = inv * (r.wide ? 4.2 : 3) + 0.6;
+          ? `rgba(216, 181, 98, ${(inv * 0.9).toFixed(3)})`
+          : `rgba(245, 242, 234, ${(inv * 0.6).toFixed(3)})`;
+        ctx.lineWidth = inv * (r.wide ? 3.8 : 2.6) + 0.6;
         ctx.stroke();
         ctx.restore();
       }
 
       function spawnPerfectParticles(placed, expanded) {
-        const count = expanded ? 28 : 14;
+        const count = expanded ? 24 : 12;
         for (let i = 0; i < count; i++) {
           const edge = i % 4;
           const t = Math.random();
@@ -2279,16 +2250,16 @@
 
           const p = projectPoint(wx, placed.y + placed.h, wz);
           const angle = Math.random() * Math.PI * 2;
-          const speed = (expanded ? 74 : 38) + Math.random() * 52;
+          const speed = (expanded ? 68 : 36) + Math.random() * 48;
           particles.push({
             x: p.x,
             y: p.y,
             vx: Math.cos(angle) * speed,
-            vy: -Math.abs(Math.sin(angle) * speed) - 24,
-            r: Math.random() * 2.1 + 1,
+            vy: -Math.abs(Math.sin(angle) * speed) - 22,
+            r: Math.random() * 1.9 + 0.9,
             life: 1,
-            decay: 1.2 + Math.random() * 0.7,
-            gold: expanded || Math.random() < 0.75
+            decay: 1.25 + Math.random() * 0.7,
+            gold: expanded || Math.random() < 0.7
           });
         }
       }
@@ -2297,13 +2268,13 @@
         const cx = cutPiece.x + cutPiece.w * 0.5;
         const cz = cutPiece.z + cutPiece.d * 0.5;
         const p = projectPoint(cx, cutPiece.y + cutPiece.h * 0.5, cz);
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 7; i++) {
           particles.push({
-            x: p.x + (Math.random() - 0.5) * 26,
-            y: p.y + (Math.random() - 0.5) * 14,
-            vx: (Math.random() - 0.5) * 70,
-            vy: -Math.random() * 48 - 10,
-            r: Math.random() * 1.5 + 0.7,
+            x: p.x + (Math.random() - 0.5) * 24,
+            y: p.y + (Math.random() - 0.5) * 12,
+            vx: (Math.random() - 0.5) * 65,
+            vy: -Math.random() * 44 - 10,
+            r: Math.random() * 1.4 + 0.7,
             life: 1,
             decay: 1.8 + Math.random() * 0.8,
             gold: false
@@ -2311,9 +2282,9 @@
         }
       }
 
-      function showEventBanner(text, accentClass = "", durationMs = 2000) {
+      function showEventBanner(text, durationMs = 2000) {
         eventPill.textContent = text;
-        eventPill.className = "event-pill show" + (accentClass ? ` ${accentClass}` : "");
+        eventPill.classList.add("show");
         if (eventTimer) clearTimeout(eventTimer);
         eventTimer = setTimeout(() => {
           eventPill.classList.remove("show");
@@ -2335,7 +2306,6 @@
         ripples = [];
         particles = [];
         score = 0;
-        blocksPlaced = 0;
         achievedNewBest = false;
         perfectStreak = 0;
         maxStreak = 0;
@@ -2372,7 +2342,6 @@
           colors: blockColor(0)
         });
 
-        // Main Menu live 3-tier preview monolith so players can admire skins/themes before starting
         if (state === "idle") {
           const previewTiers = [
             { size: BASE_SIZE * 0.84, level: 1, y: BLOCK_HEIGHT },
@@ -2399,7 +2368,7 @@
         camZoom = state === "idle" ? 0.82 : 1;
         targetCamZoom = camZoom;
         targetOriginX = 0.5;
-        targetOriginY = state === "idle" ? 0.27 : 0.65;
+        targetOriginY = state === "idle" ? 0.25 : 0.65;
         camOriginX = targetOriginX;
         camOriginY = targetOriginY;
 
@@ -2419,19 +2388,18 @@
         const speed = Math.min(modeDef.maxSpeed, modeDef.baseSpeed + level * modeDef.speedStep);
         const startDir = level % 4 < 2 ? 1 : -1;
 
-        // Cosmic Events every 10th block (classic & turbo)
         let special = null;
         if (selectedMode !== "zen" && level > 0 && level % 10 === 0) {
           const cycle = (level / 10) % 3;
           if (cycle === 1) {
             special = "gold";
-            showEventBanner("✦ ALTIN BLOK · +2 BONUS & GENİŞLEME", "", 2400);
+            showEventBanner("Altın blok · +2 bonus ve genişleme", 2400);
           } else if (cycle === 2) {
             windRemaining = 3;
-            showEventBanner("≈ KOZMİK RÜZGAR · HIZ DALGALANIYOR", "accent-clutch", 2400);
+            showEventBanner("Kozmik rüzgar · hız dalgalanıyor", 2400);
           } else {
             darkRemaining = 2;
-            showEventBanner("◈ KARANLIK MADDE · SİLUET BLOK", "accent-dark", 2400);
+            showEventBanner("Karanlık madde · siluet blok", 2400);
           }
         }
 
@@ -2476,11 +2444,11 @@
 
         const info = getStratumInfo(score);
         rankNameEl.textContent = info.current.name;
-        rankBarFill.style.width = `${Math.round(info.progress * 100)}%`;
+        rankBarFill.style.transform = `scaleX(${info.progress.toFixed(3)})`;
 
         if (score > 0 && info.current.name !== lastStratumName) {
           lastStratumName = info.current.name;
-          showMilestone(`✦ ${info.current.name} Katmanı`);
+          showMilestone(`${info.current.name} katmanı`);
         }
 
         if (score > 0) {
@@ -2490,17 +2458,17 @@
           if (isPerfect) scoreEl.classList.add("perfect-flash");
           setTimeout(() => {
             scoreEl.classList.remove("bump", "perfect-flash");
-          }, 220);
+          }, 200);
         }
 
         if (perfectStreak >= 1) {
-          const suffix = perfectStreak >= EXPAND_STREAK ? " · GENİŞLEDİ" : "";
+          const suffix = perfectStreak >= EXPAND_STREAK ? ", genişledi" : "";
           comboEl.textContent = perfectStreak === 1
-            ? "✦ KUSURSUZ"
-            : `✦ KUSURSUZ ×${perfectStreak}${suffix}`;
-          comboEl.classList.add("visible");
+            ? "Kusursuz"
+            : `Kusursuz ×${perfectStreak}${suffix}`;
+          comboEl.classList.add("show");
         } else {
-          comboEl.classList.remove("visible");
+          comboEl.classList.remove("show");
           comboEl.textContent = "";
         }
       }
@@ -2513,11 +2481,11 @@
         const worldSpanX = BASE_SIZE * 2 * COS30;
         const baseScale = getBaseScale();
         const cardW = gameOverCard.offsetWidth || 360;
-        const cardH = gameOverCard.offsetHeight || 295;
+        const cardH = gameOverCard.offsetHeight || 310;
 
         if (width >= 840) {
           const leftPad = 28;
-          const rightLimit = Math.max(260, width - cardW - 64);
+          const rightLimit = Math.max(260, width - cardW - 60);
           const stageW = Math.max(200, rightLimit - leftPad);
           const topBound = 76;
           const bottomBound = height - 32;
@@ -2532,9 +2500,9 @@
           );
         } else {
           const cardTop = height - cardH - 18;
-          const topBound = 74;
-          const bottomBound = Math.max(topBound + 140, cardTop - 16);
-          const stageH = Math.max(140, bottomBound - topBound);
+          const topBound = 72;
+          const bottomBound = Math.max(topBound + 130, cardTop - 16);
+          const stageH = Math.max(130, bottomBound - topBound);
           const stageW = width * 0.84;
 
           targetOriginX = 0.5;
@@ -2578,8 +2546,8 @@
           isBehind: false
         });
 
-        shakeTime = 0.24;
-        shakeIntensity = 6;
+        shakeTime = 0.22;
+        shakeIntensity = 5;
         playGameOverSound();
 
         const stratum = getStratumInfo(score).current;
@@ -2595,15 +2563,15 @@
         }
 
         overKicker.textContent = achievedNewBest
-          ? `✦ YENİ REKOR · ${MODES[selectedMode].label.toUpperCase()}`
-          : `Kule Tamamlandı · ${MODES[selectedMode].label}`;
+          ? `Yeni rekor · ${MODES[selectedMode].label}`
+          : MODES[selectedMode].label;
         overRankTitle.textContent = `${stratum.name} Katmanı`;
-        overQuote.textContent = `“${stratum.quote}”`;
+        overQuote.textContent = stratum.quote;
         statScore.textContent = String(score);
         statCombo.textContent = String(maxStreak);
         statPerfects.textContent = String(totalPerfects);
         bestEl.textContent = String(bestScore);
-        comboEl.classList.remove("visible");
+        comboEl.classList.remove("show");
         comboEl.textContent = "";
         eventPill.classList.remove("show");
         milestoneToast.classList.remove("show");
@@ -2632,7 +2600,6 @@
         const mult = MODES[selectedMode].scoreMult;
         const isGoldBlock = curr.special === "gold";
 
-        // Perfect alignment
         if (Math.abs(delta) <= PERFECT_TOLERANCE) {
           perfectStreak += 1;
           totalPerfects += 1;
@@ -2677,8 +2644,6 @@
           };
 
           blocks.push(placed);
-          blocksPlaced += 1;
-
           ripples.push({
             x: placed.x,
             z: placed.z,
@@ -2710,7 +2675,6 @@
           return;
         }
 
-        // Partial overlap or miss
         const currStart = axis === "x" ? curr.x : curr.z;
         const currSize = axis === "x" ? curr.w : curr.d;
         const prevStart = axis === "x" ? prev.x : prev.z;
@@ -2725,7 +2689,6 @@
           return;
         }
 
-        // Valid cut
         perfectStreak = 0;
         const overlapRatio = overlapSize / Math.max(1, prevSize);
         const isClutch = overlapRatio < 0.22 || overlapSize < 24;
@@ -2762,7 +2725,6 @@
           colors: blockColor(curr.level, curr.special === "gold" ? "gold" : null)
         };
         blocks.push(placed);
-        blocksPlaced += 1;
 
         const cutSize = Math.abs(delta);
         const isBehind = delta < 0;
@@ -2785,14 +2747,14 @@
 
         if (isClutch) {
           timeScale = 0.36;
-          showEventBanner("⚡ SON ANDA! KIL PAYI KURTARIŞ", "accent-clutch", 1500);
+          showEventBanner("Son anda · kıl payı kurtarış", 1500);
           playClutchSound();
         } else {
           playPlaceSound();
         }
 
         shakeTime = isClutch ? 0.14 : 0.08;
-        shakeIntensity = isClutch ? 3.4 : 2.2;
+        shakeIntensity = isClutch ? 3.2 : 2;
         addScore(mult + (goldBonusHit ? 2 : 0));
         updateHUD(goldBonusHit);
         spawnNextBlock();
@@ -2836,8 +2798,8 @@
         spawnNextBlock();
       }
 
-      // Story 1080x1920 PNG Export (Client-side offscreen canvas)
-      function downloadStoryPng() {
+      // Clean 1080x1920 Tower Photo Export
+      function captureTowerPhoto() {
         const W = 1080;
         const H = 1920;
         const off = document.createElement("canvas");
@@ -2846,53 +2808,40 @@
         const octx = off.getContext("2d");
         const t = currentTheme();
 
-        // Sky
         const grad = octx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, `hsl(${t.skyTop[0]}, ${t.skyTop[1]}%, ${t.skyTop[2]}%)`);
-        grad.addColorStop(0.55, `hsl(${t.skyMid[0]}, ${t.skyMid[1]}%, ${t.skyMid[2]}%)`);
-        grad.addColorStop(1, `hsl(${t.skyBot[0]}, ${t.skyBot[1]}%, ${t.skyBot[2]}%)`);
+        grad.addColorStop(0, t.skyTop);
+        grad.addColorStop(1, t.skyBot);
         octx.fillStyle = grad;
         octx.fillRect(0, 0, W, H);
 
-        // Nebula glow
-        const aura = octx.createRadialGradient(W * 0.5, H * 0.48, 30, W * 0.5, H * 0.48, W * 0.72);
-        aura.addColorStop(0, t.nebula);
-        aura.addColorStop(1, "rgba(0,0,0,0)");
-        octx.fillStyle = aura;
-        octx.fillRect(0, 0, W, H);
-
-        // Crisp stars
-        for (let i = 0; i < 120; i++) {
-          const sx = ((i * 197.3) % W);
-          const sy = ((i * 353.7) % H);
-          const sr = (i % 3 === 0 ? 2.4 : 1.3);
-          octx.fillStyle = `rgba(248, 240, 220, ${0.22 + (i % 5) * 0.12})`;
+        for (let i = 0; i < 84; i++) {
+          const sx = (i * 197.3) % W;
+          const sy = (i * 353.7) % H;
+          const sr = i % 3 === 0 ? 2 : 1.2;
+          octx.fillStyle = `rgba(245, 242, 234, ${0.14 + (i % 4) * 0.08})`;
           octx.beginPath();
           octx.arc(sx, sy, sr, 0, Math.PI * 2);
           octx.fill();
         }
 
-        // Frame border
-        octx.strokeStyle = "rgba(228, 193, 103, 0.28)";
+        octx.strokeStyle = "rgba(245, 242, 234, 0.12)";
         octx.lineWidth = 2;
         octx.strokeRect(48, 48, W - 96, H - 96);
 
-        // Top Header
         const stratum = getStratumInfo(score).current;
         octx.textAlign = "center";
-        octx.fillStyle = "#e4c167";
-        octx.font = "700 26px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-        octx.fillText("K O Z M O S   / /   S T A C K", W * 0.5, 146);
+        octx.fillStyle = "#d8b562";
+        octx.font = "500 28px Georgia, Times New Roman, serif";
+        octx.fillText("Kozmos Stack", W * 0.5, 144);
 
-        octx.fillStyle = "#fbf8f1";
-        octx.font = "400 72px Georgia, Times New Roman, serif";
-        octx.fillText(`${stratum.name} Katmanı`, W * 0.5, 240);
+        octx.fillStyle = "#f5f2ea";
+        octx.font = "400 70px Georgia, Times New Roman, serif";
+        octx.fillText(`${stratum.name} Katmanı`, W * 0.5, 236);
 
-        octx.fillStyle = "rgba(246, 243, 235, 0.65)";
-        octx.font = "italic 30px Georgia, Times New Roman, serif";
-        octx.fillText(`“${stratum.quote}”`, W * 0.5, 302);
+        octx.fillStyle = "#b6b1a6";
+        octx.font = "400 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        octx.fillText(stratum.quote, W * 0.5, 294);
 
-        // Render full 2.5D tower in center showcase
         const topBlock = blocks[blocks.length - 1];
         const topY = topBlock ? topBlock.y + topBlock.h : BLOCK_HEIGHT;
         const botY = -115;
@@ -2903,7 +2852,7 @@
         const baseScale = 1.65;
         const zoom = Math.min(1.4, Math.max(0.35, Math.min(availH / (worldSpanY * baseScale), availW / (worldSpanX * baseScale))));
 
-        const storyOpts = {
+        const photoOpts = {
           w: W,
           h: H,
           zoom,
@@ -2915,48 +2864,47 @@
         };
 
         for (let i = 0; i < blocks.length; i++) {
-          drawPrismOn(octx, blocks[i], 1, storyOpts);
+          drawPrismOn(octx, blocks[i], 1, photoOpts);
         }
 
-        // Bottom Stats Card
-        const cardX = 94;
-        const cardY = 1440;
-        const cardW = W - 188;
-        const cardH = 300;
-        octx.fillStyle = "rgba(16, 14, 26, 0.84)";
-        octx.strokeStyle = "rgba(228, 193, 103, 0.35)";
+        const cardX = 96;
+        const cardY = 1448;
+        const cardW = W - 192;
+        const cardH = 296;
+        octx.fillStyle = "#14131b";
+        octx.strokeStyle = "rgba(245, 242, 234, 0.14)";
         octx.lineWidth = 2;
         octx.beginPath();
-        octx.roundRect(cardX, cardY, cardW, cardH, 28);
+        octx.roundRect(cardX, cardY, cardW, cardH, 24);
         octx.fill();
         octx.stroke();
 
         const cols = [
-          { label: "YÜKSEKLİK", val: String(score), gold: true },
-          { label: "EN İYİ SERİ", val: String(maxStreak), gold: false },
-          { label: "KUSURSUZ", val: String(totalPerfects), gold: false }
+          { label: "Yükseklik", val: String(score), accent: true },
+          { label: "En iyi seri", val: String(maxStreak), accent: false },
+          { label: "Kusursuz", val: String(totalPerfects), accent: false }
         ];
         cols.forEach((col, i) => {
           const cx = cardX + (cardW / 3) * (i + 0.5);
-          octx.fillStyle = "rgba(246, 243, 235, 0.55)";
-          octx.font = "600 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          octx.fillStyle = "#7f7a72";
+          octx.font = "500 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
           octx.fillText(col.label, cx, cardY + 86);
-          octx.fillStyle = col.gold ? "#f3d783" : "#fbf8f1";
-          octx.font = "600 76px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-          octx.fillText(col.val, cx, cardY + 178);
+          octx.fillStyle = col.accent ? "#d8b562" : "#f5f2ea";
+          octx.font = "500 72px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          octx.fillText(col.val, cx, cardY + 174);
         });
 
         const skinDef = SKINS.find((s) => s.id === selectedSkin);
-        octx.fillStyle = "rgba(228, 193, 103, 0.85)";
-        octx.font = "500 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        octx.fillStyle = "#b6b1a6";
+        octx.font = "400 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
         octx.fillText(
-          `${MODES[selectedMode].label} Mod · ${skinDef ? skinDef.label : "Obsidyen"} · ${currentTheme().label}`,
+          `${MODES[selectedMode].label} · ${skinDef ? skinDef.label : "Obsidyen"} · ${currentTheme().label}`,
           W * 0.5,
-          cardY + 252
+          cardY + 248
         );
 
-        octx.fillStyle = "rgba(246, 243, 235, 0.45)";
-        octx.font = "500 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        octx.fillStyle = "#7f7a72";
+        octx.font = "400 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
         octx.fillText("kozmoss.vercel.app  ·  coderuur.github.io/kozmos-stack", W * 0.5, 1824);
 
         const link = document.createElement("a");
@@ -2965,15 +2913,15 @@
         link.click();
       }
 
-      // Leaderboard Rendering (100% DOM createElement + textContent — zero innerHTML)
+      // Leaderboard Rendering (strictly createElement + textContent)
       function renderLeaderboardRows(rows, isGlobal) {
         lbList.textContent = "";
         if (!rows || rows.length === 0) {
           const empty = document.createElement("div");
           empty.className = "lb-empty";
           empty.textContent = isGlobal
-            ? "Henüz global skor kaydı yok. İlk rekoru sen bırak!"
-            : "Henüz yerel oyun kaydın yok. Bir tur oynayıp kule kur!";
+            ? "Henüz global skor kaydı yok"
+            : "Henüz yerel oyun kaydın yok";
           lbList.appendChild(empty);
           return;
         }
@@ -2987,7 +2935,7 @@
 
           const rank = document.createElement("div");
           rank.className = "lb-rank";
-          rank.textContent = idx === 0 ? "♛" : `#${idx + 1}`;
+          rank.textContent = String(idx + 1);
 
           const info = document.createElement("div");
           const name = document.createElement("div");
@@ -3030,7 +2978,7 @@
           lbList.textContent = "";
           const msg = document.createElement("div");
           msg.className = "lb-empty";
-          msg.textContent = "Global Kozmos liderlik tablosu için oyunu Kozmos sitesinden açabilir veya Kişisel En İyi 10 sekmesine bakabilirsin.";
+          msg.textContent = "Global sıralama için oyunu Kozmos üzerinden açabilirsin. Kişisel en iyi 10 sekmesi çevrimdışı da çalışır.";
           lbList.appendChild(msg);
           return;
         }
@@ -3038,7 +2986,7 @@
         lbList.textContent = "";
         const loading = document.createElement("div");
         loading.className = "lb-empty";
-        loading.textContent = "Kozmos sıralaması yükleniyor...";
+        loading.textContent = "Yükleniyor";
         lbList.appendChild(loading);
 
         try {
@@ -3053,7 +3001,7 @@
           lbList.textContent = "";
           const err = document.createElement("div");
           err.className = "lb-empty";
-          err.textContent = "Kozmos sunucusuna şu an ulaşılamıyor (uyuyor veya çevrimdışı olabilir). Kişisel En İyi 10 sekmesi her zaman hazır.";
+          err.textContent = "Kozmos sunucusuna şu an ulaşılamıyor. Kişisel en iyi 10 sekmesine bakabilirsin.";
           lbList.appendChild(err);
         }
       }
@@ -3063,14 +3011,14 @@
         const cleanName = playerNameInput.value.replace(/\s+/g, " ").trim();
         if (cleanName.length < 2 || cleanName.length > 20) {
           submitMsg.className = "submit-msg err";
-          submitMsg.textContent = "İsim 2 ile 20 karakter arasında olmalı.";
+          submitMsg.textContent = "İsim 2 ile 20 karakter arasında olmalı";
           return;
         }
         safeSet(STORAGE.playerName, cleanName);
 
         if (!apiOrigin) {
           submitMsg.className = "submit-msg";
-          submitMsg.textContent = "Skor yerel rekorlarına kaydedildi (Global için Kozmos'tan aç).";
+          submitMsg.textContent = "Yerel rekorlarına kaydedildi";
           scoreSubmitted = true;
           submitScoreBtn.disabled = true;
           return;
@@ -3078,7 +3026,7 @@
 
         submitScoreBtn.disabled = true;
         submitMsg.className = "submit-msg";
-        submitMsg.textContent = "Kaydediliyor...";
+        submitMsg.textContent = "Kaydediliyor";
 
         try {
           const res = await fetch(`${apiOrigin}/api/stack/score`, {
@@ -3095,21 +3043,20 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error(data.detail || "Skor kaydedilemedi.");
+            throw new Error(data.detail || "Skor kaydedilemedi");
           }
           scoreSubmitted = true;
           submitMsg.className = "submit-msg";
-          submitMsg.textContent = `✦ Kaydedildi! ${MODES[selectedMode].label} sıralamasında #${data.rank}. sıradasın.`;
+          submitMsg.textContent = `Kaydedildi · ${MODES[selectedMode].label} sıralamasında #${data.rank}`;
         } catch (err) {
           submitScoreBtn.disabled = false;
           submitMsg.className = "submit-msg err";
-          submitMsg.textContent = err instanceof Error ? err.message : "Sunucuya bağlanılamadı.";
+          submitMsg.textContent = err instanceof Error ? err.message : "Sunucuya bağlanılamadı";
         }
       }
 
       // Main loop
       function update(rawDt, nowMs) {
-        // Recover slow-motion smoothly back to 1.0
         timeScale += (1 - timeScale) * (1 - Math.exp(-5.5 * rawDt));
         const dt = rawDt * timeScale;
 
@@ -3138,17 +3085,16 @@
           }
         }
 
-        // Orbit physics on Game Over & gentle preview turntable on Main Menu
         if (state === "gameover") {
           if (!isDraggingOrbit) {
             orbitAngle += orbitVelocity * rawDt;
             orbitVelocity *= Math.exp(-4.2 * rawDt);
             if (Math.abs(orbitVelocity) < 0.02 && nowMs > autoSpinPausedUntil) {
-              orbitAngle += 0.2 * rawDt;
+              orbitAngle += 0.18 * rawDt;
             }
           }
         } else if (state === "idle") {
-          orbitAngle += 0.26 * rawDt;
+          orbitAngle += 0.22 * rawDt;
         } else {
           orbitAngle += (0 - orbitAngle) * (1 - Math.exp(-8 * rawDt));
         }
@@ -3193,16 +3139,6 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        for (const m of motes) {
-          m.y -= m.vy * rawDt;
-          m.drift += rawDt * 0.7;
-          m.x += Math.sin(m.drift) * 6 * rawDt;
-          if (m.y < -10) {
-            m.y = height + 10;
-            m.x = Math.random() * width;
-          }
-        }
-
         if (activeBlock && activeBlock.hasWind) {
           for (const wl of windLines) {
             wl.x += wl.speed * rawDt;
@@ -3214,57 +3150,28 @@
         }
       }
 
-      function drawBackground(timeSec) {
+      function drawBackground() {
         const t = currentTheme();
-        const shift = Math.min(score * 0.45, 24);
-
         const grad = ctx.createLinearGradient(0, 0, 0, height);
-        grad.addColorStop(0, `hsl(${(t.skyTop[0] - shift + 360) % 360}, ${t.skyTop[1]}%, ${t.skyTop[2]}%)`);
-        grad.addColorStop(0.55, `hsl(${t.skyMid[0]}, ${t.skyMid[1]}%, ${t.skyMid[2]}%)`);
-        grad.addColorStop(1, `hsl(${t.skyBot[0]}, ${t.skyBot[1]}%, ${t.skyBot[2]}%)`);
+        grad.addColorStop(0, t.skyTop);
+        grad.addColorStop(1, t.skyBot);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
 
-        const aura1 = ctx.createRadialGradient(
-          width * camOriginX, height * 0.46, 20,
-          width * camOriginX, height * 0.46, Math.max(width, height) * 0.52
-        );
-        aura1.addColorStop(0, t.nebula);
-        aura1.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = aura1;
-        ctx.fillRect(0, 0, width, height);
-
-        const aura2 = ctx.createRadialGradient(
-          width * 0.25, height * 0.22, 10,
-          width * 0.25, height * 0.22, Math.max(width, height) * 0.42
-        );
-        aura2.addColorStop(0, t.nebula2);
-        aura2.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = aura2;
-        ctx.fillRect(0, 0, width, height);
-
+        // Quiet steady pinpoint stars — no noisy blobs or floating dust
         for (const s of stars) {
-          const sy = ((s.y + camY * 0.16 * s.depth) % height + height) % height;
-          const alpha = s.a * (0.62 + 0.38 * Math.sin(timeSec * s.speed + s.twinkle));
-          ctx.fillStyle = `rgba(248, 242, 226, ${alpha.toFixed(3)})`;
+          const sy = ((s.y + camY * 0.1) % height + height) % height;
+          ctx.fillStyle = `rgba(245, 242, 234, ${s.a.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(s.x, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        for (const m of motes) {
-          ctx.fillStyle = `rgba(248, 232, 186, ${m.a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Cosmic wind streaks during Wind event
         if (activeBlock && activeBlock.hasWind) {
           ctx.save();
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.1;
           for (const wl of windLines) {
-            ctx.strokeStyle = `rgba(188, 235, 255, ${wl.a.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(216, 232, 248, ${wl.a.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(wl.x, wl.y);
             ctx.lineTo(wl.x - wl.len, wl.y + 6);
@@ -3278,7 +3185,7 @@
         for (const p of particles) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.gold ? "#fae08c" : "#f4f0e8";
+          ctx.fillStyle = p.gold ? "#d8b562" : "#f5f2ea";
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -3291,41 +3198,34 @@
         lastTime = now;
 
         update(dt, now);
-        drawBackground(now * 0.001);
+        drawBackground();
 
-        // 1. Debris behind tower
         for (const d of debris) {
           if (d.isBehind) drawPrismOn(ctx, d, Math.max(0, d.alpha));
         }
 
-        // 2. Stacked tower blocks (bottom -> top always valid at all 360°!)
         for (let i = 0; i < blocks.length; i++) {
           drawPrismOn(ctx, blocks[i], 1);
         }
 
-        // 3. Contact shadow + active sliding block
         if (activeBlock && blocks.length > 0) {
           drawActiveShadow(activeBlock, blocks[blocks.length - 1]);
           drawPrismOn(ctx, activeBlock, 1);
         }
 
-        // 4. Perfect pulse rings
         for (const r of ripples) {
           if (r.progress >= 0) drawRipple(r);
         }
 
-        // 5. Debris in front of tower
         for (const d of debris) {
           if (!d.isBehind) drawPrismOn(ctx, d, Math.max(0, d.alpha));
         }
 
-        // 6. Stardust & slice sparks
         drawParticles();
-
         requestAnimationFrame(render);
       }
 
-      // Input handlers (Click drops while playing; Drag spins 360° on Game Over; NEVER resets on canvas click!)
+      // Input handlers
       canvas.addEventListener("pointerdown", (e) => {
         if (lbModal.classList.contains("open")) return;
         if (state === "playing") {
@@ -3362,7 +3262,6 @@
       canvas.addEventListener("pointerup", endOrbitDrag);
       canvas.addEventListener("pointercancel", endOrbitDrag);
 
-      // Selectors
       modeSelector.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn");
         if (!btn || !btn.dataset.mode || !MODES[btn.dataset.mode]) return;
@@ -3403,7 +3302,7 @@
 
       storyBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        downloadStoryPng();
+        captureTowerPhoto();
       });
 
       submitScoreBtn.addEventListener("click", (e) => {
@@ -3419,7 +3318,6 @@
         }
       });
 
-      // Leaderboard Modal
       lbOpenBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         lbModal.classList.add("open");
@@ -3433,7 +3331,6 @@
       lbTabGlobal.addEventListener("click", () => { activeLbTab = "global"; loadLeaderboard(); });
       lbTabLocal.addEventListener("click", () => { activeLbTab = "local"; loadLeaderboard(); });
 
-      // Keyboard controls (ignored while typing inside name input or viewing modal)
       window.addEventListener("keydown", (e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
         if (lbModal.classList.contains("open")) {
@@ -3467,7 +3364,8 @@
       function toggleSound() {
         soundEnabled = !soundEnabled;
         soundLabel.textContent = soundEnabled ? "Ses" : "Sessiz";
-        soundIcon.textContent = soundEnabled ? "♪" : "×";
+        soundIconOn.style.display = soundEnabled ? "block" : "none";
+        soundIconOff.style.display = soundEnabled ? "none" : "block";
         if (soundEnabled) {
           ensureAudio();
           setAmbientLevel(state === "playing" ? 0.038 : 0.012);
