@@ -402,6 +402,7 @@
     }
 
     .card {
+      position: relative;
       width: min(384px, 100%);
       padding: 20px;
       border-radius: var(--radius-panel);
@@ -411,6 +412,36 @@
       pointer-events: auto;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       animation: cardEnter 0.24s var(--ease);
+    }
+
+    /* Cozy organic snowbank resting on top of cards during Yılbaşı theme */
+    .card-snow-cap {
+      display: none;
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      width: calc(100% - 20px);
+      height: 16px;
+      bottom: calc(100% - 2px);
+      pointer-events: none;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 -1px 2px rgba(220, 236, 252, 0.14));
+    }
+
+    body.theme-winter .card-snow-cap {
+      display: block;
+      animation: snowSettle 3.2s var(--ease) both;
+    }
+
+    @keyframes snowSettle {
+      from {
+        transform: scaleY(0.18);
+        opacity: 0.4;
+      }
+      to {
+        transform: scaleY(1);
+        opacity: 1;
+      }
     }
 
     @keyframes cardEnter {
@@ -1008,6 +1039,15 @@
 
   <div id="overlay" class="overlay overlay-start">
     <div id="startCard" class="card">
+      <svg class="card-snow-cap" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="snowGradA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5f9ff"/>
+            <stop offset="100%" stop-color="#d8e5f2"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,20 C10,12 22,8 36,10 C48,12 58,6 74,7 C90,8 100,13 116,10 C130,7 144,4 162,7 C178,10 190,13 206,9 C222,5 236,6 250,9 C264,12 276,7 292,9 C304,10 314,14 320,20 Z" fill="url(#snowGradA)"/>
+      </svg>
       <div class="card-head">
         <h1 class="card-title">Kozmos Kulesi</h1>
         <span id="seasonBadge" class="card-meta">Denge oyunu</span>
@@ -1062,6 +1102,15 @@
     </div>
 
     <div id="gameOverCard" class="card" style="display: none;">
+      <svg class="card-snow-cap" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="snowGradB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5f9ff"/>
+            <stop offset="100%" stop-color="#d8e5f2"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,20 C12,13 24,7 40,9 C56,11 66,13 82,8 C98,4 114,7 128,10 C144,13 158,6 176,6 C194,6 206,12 224,10 C240,8 254,5 270,8 C286,11 304,12 320,20 Z" fill="url(#snowGradB)"/>
+      </svg>
       <div class="card-head">
         <h2 id="overRankTitle" class="card-title">Stoa Katmanı</h2>
         <span id="overKicker" class="card-meta">Klasik</span>
@@ -1774,6 +1823,7 @@
         const t = currentTheme();
         themeLabel.textContent = t.label;
         themeDot.style.background = t.dot;
+        document.body.classList.toggle("theme-winter", Boolean(t.isWinter));
 
         const skinBtns = skinSelector.querySelectorAll(".seg-btn");
         skinBtns.forEach((btn) => {
@@ -1841,84 +1891,6 @@
         }
       }
 
-      // Pre-baked 6-pointed crystalline snowflake sprites (3 distinct dendritic variants)
-      function buildSnowflakeSprites() {
-        const sprites = [];
-        for (let variant = 0; variant < 3; variant++) {
-          const size = 36;
-          const c = document.createElement("canvas");
-          c.width = size;
-          c.height = size;
-          const g = c.getContext("2d");
-          g.translate(size / 2, size / 2);
-          g.strokeStyle = "#f2f8ff";
-          g.fillStyle = "#f2f8ff";
-          g.lineCap = "round";
-
-          for (let arm = 0; arm < 6; arm++) {
-            g.save();
-            g.rotate((arm * Math.PI) / 3);
-
-            // Main crystal spine
-            g.lineWidth = variant === 2 ? 1.15 : 1.45;
-            g.beginPath();
-            g.moveTo(0, 0);
-            g.lineTo(0, -14.5);
-            g.stroke();
-
-            if (variant === 0) {
-              // Classic dendritic fern branches
-              g.lineWidth = 1.1;
-              [-5.5, -10].forEach((pos, idx) => {
-                const len = idx === 0 ? 4.6 : 3.4;
-                g.beginPath();
-                g.moveTo(0, pos);
-                g.lineTo(-len * 0.86, pos - len * 0.5);
-                g.moveTo(0, pos);
-                g.lineTo(len * 0.86, pos - len * 0.5);
-                g.stroke();
-              });
-            } else if (variant === 1) {
-              // Hexagonal frost plate + mid-bar + diamond tip
-              g.lineWidth = 1.05;
-              g.beginPath();
-              g.moveTo(-3.2, -5.5);
-              g.lineTo(3.2, -5.5);
-              g.moveTo(0, -9.5);
-              g.lineTo(-3.4, -12.2);
-              g.moveTo(0, -9.5);
-              g.lineTo(3.4, -12.2);
-              g.stroke();
-            } else {
-              // Delicate needle crystal with forked tip
-              g.lineWidth = 1;
-              g.beginPath();
-              g.moveTo(0, -7.5);
-              g.lineTo(-3.8, -10.4);
-              g.moveTo(0, -7.5);
-              g.lineTo(3.8, -10.4);
-              g.moveTo(0, -12);
-              g.lineTo(-2.2, -14.2);
-              g.moveTo(0, -12);
-              g.lineTo(2.2, -14.2);
-              g.stroke();
-            }
-
-            g.restore();
-          }
-
-          // Icy hexagonal core crystal
-          g.beginPath();
-          g.arc(0, 0, variant === 1 ? 2.4 : 1.5, 0, Math.PI * 2);
-          g.fill();
-
-          sprites.push(c);
-        }
-        return sprites;
-      }
-
-      const SNOWFLAKE_SPRITES = buildSnowflakeSprites();
-
       function initAtmosphere() {
         stars = [];
         const count = Math.min(84, Math.floor((width * height) / 14000));
@@ -1942,23 +1914,22 @@
           });
         }
 
+        // Crisp multi-depth natural winter snowfall particles
         snowflakes = [];
-        const snowCount = Math.min(62, Math.floor((width * height) / 17000));
+        const snowCount = Math.min(115, Math.floor((width * height) / 9500));
         for (let i = 0; i < snowCount; i++) {
-          const isFront = i % 4 === 0;
+          const isFront = i % 3 === 0;
+          const r = isFront ? (1.7 + Math.random() * 1.35) : (0.75 + Math.random() * 1.05);
           snowflakes.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            size: isFront ? (11 + Math.random() * 6.5) : (6.5 + Math.random() * 5),
-            vy: isFront ? (24 + Math.random() * 20) : (14 + Math.random() * 14),
+            r,
+            vy: isFront ? (28 + Math.random() * 22) : (14 + Math.random() * 16),
             swayPhase: Math.random() * Math.PI * 2,
-            swaySpeed: Math.random() * 1.1 + 0.45,
-            swayAmp: Math.random() * 16 + 7,
-            rot: Math.random() * Math.PI * 2,
-            rotSpeed: (Math.random() - 0.5) * 1.2,
-            spriteIdx: i % SNOWFLAKE_SPRITES.length,
+            swaySpeed: Math.random() * 1.15 + 0.45,
+            swayAmp: Math.random() * 14 + 5,
             isFront,
-            a: isFront ? (0.48 + Math.random() * 0.34) : (0.24 + Math.random() * 0.28)
+            a: isFront ? (0.62 + Math.random() * 0.34) : (0.28 + Math.random() * 0.36)
           });
         }
       }
@@ -2416,7 +2387,7 @@
         targetCtx.restore();
       }
 
-      // 3D Sculpted Winter Snow Accumulation Cap & Overhanging Drifts (locked to 360° perspective)
+      // Soft pillowy organic snowbank accumulating on tower roof & exposed stepped ledges
       function drawSnowCapOn(targetCtx, b, isTopBlock, opts = null) {
         if (!currentTheme().isWinter || b.isPedestal) return;
         const snow = b.snow || 0;
@@ -2427,9 +2398,9 @@
         const sa = Math.sin(ang);
         const lvl = b.level ?? 0;
 
-        // Slightly thicker pillow on the exposed roof, thinner drift on lower stepped ledges
-        const snowH = snow * (isTopBlock ? 5.2 : 2.8);
-        const lipDrop = snow * (isTopBlock ? 6.8 : 4.2);
+        const snowH = snow * (isTopBlock ? 7.5 : 3.6);
+        const rimDrop = snow * (isTopBlock ? 2.4 : 1.6);
+        const alpha = Math.min(1, snow * 1.5);
 
         const x0 = b.x;
         const x1 = b.x + b.w;
@@ -2438,11 +2409,6 @@
         const yBase = b.y + b.h;
         const ySnow = yBase + snowH;
 
-        const T00 = projectPoint(x0, yBase, z0, opts);
-        const T10 = projectPoint(x1, yBase, z0, opts);
-        const T11 = projectPoint(x1, yBase, z1, opts);
-        const T01 = projectPoint(x0, yBase, z1, opts);
-
         const S00 = projectPoint(x0, ySnow, z0, opts);
         const S10 = projectPoint(x1, ySnow, z0, opts);
         const S11 = projectPoint(x1, ySnow, z1, opts);
@@ -2450,12 +2416,12 @@
 
         targetCtx.save();
 
-        // 1. Overhanging scalloped snow drifts draping down visible front sides
+        // 1. Soft rounded snowbank cushion wrapping visible front edges (smooth organic curves, zero jagged spikes)
         const sideDefs = [
-          { topA: S10, topB: S11, baseA: T10, baseB: T11, p0: [x1, z0], p1: [x1, z1], nx: 1,  nz: 0  },
-          { topA: S01, topB: S00, baseA: T01, baseB: T00, p0: [x0, z1], p1: [x0, z0], nx: -1, nz: 0  },
-          { topA: S01, topB: S11, baseA: T01, baseB: T11, p0: [x0, z1], p1: [x1, z1], nx: 0,  nz: 1  },
-          { topA: S10, topB: S00, baseA: T10, baseB: T00, p0: [x1, z0], p1: [x0, z0], nx: 0,  nz: -1 }
+          { p0: [x1, z0], p1: [x1, z1], nx: 1,  nz: 0  },
+          { p0: [x0, z1], p1: [x0, z0], nx: -1, nz: 0  },
+          { p0: [x0, z1], p1: [x1, z1], nx: 0,  nz: 1  },
+          { p0: [x1, z0], p1: [x0, z0], nx: 0,  nz: -1 }
         ];
 
         for (let fi = 0; fi < sideDefs.length; fi++) {
@@ -2466,31 +2432,51 @@
 
           const lightDot = rnx * -0.707 + rnz * 0.707;
           const isLitSide = lightDot >= 0;
+          const segs = 10;
 
-          const segs = 5;
-          targetCtx.beginPath();
-          targetCtx.moveTo(sd.topA.x, sd.topA.y);
-          targetCtx.lineTo(sd.topB.x, sd.topB.y);
-
-          // Scalloped snowy drip profile from right to left along the face
-          for (let s = segs; s >= 0; s--) {
+          // Build organic bumpy top ridge + gentle rounded bottom contact edge
+          const topPts = [];
+          for (let s = 0; s <= segs; s++) {
             const t = s / segs;
             const wx = sd.p0[0] + (sd.p1[0] - sd.p0[0]) * t;
             const wz = sd.p0[1] + (sd.p1[1] - sd.p0[1]) * t;
-            const wave = 0.55 + 0.45 * Math.sin(t * Math.PI * 3 + lvl * 1.9 + fi * 1.3);
-            const drop = lipDrop * (0.45 + 0.55 * wave);
-            const pt = projectPoint(wx, yBase - drop, wz, opts);
-            targetCtx.lineTo(pt.x, pt.y);
+            const edgeTaper = Math.sin(t * Math.PI);
+            const bump =
+              Math.sin(t * Math.PI * 3 + lvl * 1.7 + fi) * 0.35 +
+              Math.sin(t * Math.PI * 5 + lvl * 2.9) * 0.2;
+            const mound = snowH * (0.72 + 0.42 * edgeTaper + 0.25 * bump * edgeTaper);
+            topPts.push(projectPoint(wx, yBase + mound, wz, opts));
           }
+
+          const botA = projectPoint(sd.p0[0], yBase - rimDrop * 0.4, sd.p0[1], opts);
+          const botMid = projectPoint(
+            (sd.p0[0] + sd.p1[0]) * 0.5,
+            yBase - rimDrop,
+            (sd.p0[1] + sd.p1[1]) * 0.5,
+            opts
+          );
+          const botB = projectPoint(sd.p1[0], yBase - rimDrop * 0.4, sd.p1[1], opts);
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(botA.x, botA.y);
+          targetCtx.lineTo(topPts[0].x, topPts[0].y);
+          for (let i = 1; i < topPts.length - 1; i++) {
+            const mx = (topPts[i].x + topPts[i + 1].x) * 0.5;
+            const my = (topPts[i].y + topPts[i + 1].y) * 0.5;
+            targetCtx.quadraticCurveTo(topPts[i].x, topPts[i].y, mx, my);
+          }
+          targetCtx.lineTo(topPts[topPts.length - 1].x, topPts[topPts.length - 1].y);
+          targetCtx.lineTo(botB.x, botB.y);
+          targetCtx.quadraticCurveTo(botMid.x, botMid.y, botA.x, botA.y);
           targetCtx.closePath();
 
           targetCtx.fillStyle = isLitSide
-            ? `rgba(232, 241, 250, ${(0.88 * Math.min(1, snow * 1.4)).toFixed(3)})`
-            : `rgba(194, 210, 226, ${(0.88 * Math.min(1, snow * 1.4)).toFixed(3)})`;
+            ? `rgba(230, 240, 250, ${(0.94 * alpha).toFixed(3)})`
+            : `rgba(196, 212, 228, ${(0.92 * alpha).toFixed(3)})`;
           targetCtx.fill();
         }
 
-        // 2. Sculpted snow blanket across the top diamond
+        // 2. Smooth pillowy snowbank across the top diamond with soft mounded silhouette
         targetCtx.beginPath();
         targetCtx.moveTo(S00.x, S00.y);
         targetCtx.lineTo(S10.x, S10.y);
@@ -2499,30 +2485,36 @@
         targetCtx.closePath();
 
         const snowGrad = targetCtx.createLinearGradient(S00.x, S00.y, S11.x, S11.y);
-        snowGrad.addColorStop(0, `rgba(252, 254, 255, ${(0.96 * Math.min(1, snow * 1.5)).toFixed(3)})`);
-        snowGrad.addColorStop(0.55, `rgba(240, 246, 252, ${(0.94 * Math.min(1, snow * 1.5)).toFixed(3)})`);
-        snowGrad.addColorStop(1, `rgba(216, 229, 242, ${(0.92 * Math.min(1, snow * 1.5)).toFixed(3)})`);
+        snowGrad.addColorStop(0, `rgba(250, 253, 255, ${(0.97 * alpha).toFixed(3)})`);
+        snowGrad.addColorStop(0.55, `rgba(238, 246, 254, ${(0.95 * alpha).toFixed(3)})`);
+        snowGrad.addColorStop(1, `rgba(218, 232, 246, ${(0.93 * alpha).toFixed(3)})`);
         targetCtx.fillStyle = snowGrad;
         targetCtx.fill();
 
-        // Subtle powdery snow drift ridge across the roof
-        if (isTopBlock && snow > 0.25) {
-          const D0 = bilerp(S00, S10, S11, S01, 0.16, 0.26);
-          const D1 = bilerp(S00, S10, S11, S01, 0.52, 0.44);
-          const D2 = bilerp(S00, S10, S11, S01, 0.84, 0.66);
-          targetCtx.beginPath();
-          targetCtx.moveTo(D0.x, D0.y);
-          targetCtx.quadraticCurveTo(D1.x, D1.y, D2.x, D2.y);
-          targetCtx.strokeStyle = `rgba(186, 206, 226, ${(0.34 * snow).toFixed(3)})`;
-          targetCtx.lineWidth = 1.4;
-          targetCtx.lineCap = "round";
-          targetCtx.stroke();
+        // Soft sculpted snow mounds along the back silhouette so the roof has an organic wavy snowbank crest
+        if (isTopBlock && snow > 0.2) {
+          const backPairs = [
+            [S00, S10],
+            [S00, S01]
+          ];
+          for (let bi = 0; bi < backPairs.length; bi++) {
+            const [A, B] = backPairs[bi];
+            const steps = 6;
+            targetCtx.beginPath();
+            targetCtx.moveTo(A.x, A.y);
+            for (let s = 1; s < steps; s++) {
+              const t = s / steps;
+              const px = A.x + (B.x - A.x) * t;
+              const py = A.y + (B.y - A.y) * t;
+              const swell = (2.2 + 1.8 * Math.sin(t * Math.PI * 3 + lvl + bi * 2)) * snow * Math.sin(t * Math.PI);
+              targetCtx.lineTo(px, py - swell);
+            }
+            targetCtx.lineTo(B.x, B.y);
+            targetCtx.closePath();
+            targetCtx.fillStyle = `rgba(246, 251, 255, ${(0.95 * alpha).toFixed(3)})`;
+            targetCtx.fill();
+          }
         }
-
-        // Crisp icy top frost rim
-        targetCtx.strokeStyle = `rgba(255, 255, 255, ${(0.72 * Math.min(1, snow * 1.4)).toFixed(3)})`;
-        targetCtx.lineWidth = 1;
-        targetCtx.stroke();
 
         targetCtx.restore();
       }
@@ -3260,25 +3252,16 @@
         octx.fillStyle = grad;
         octx.fillRect(0, 0, W, H);
 
-        for (let i = 0; i < 84; i++) {
+        for (let i = 0; i < 110; i++) {
           const sx = (i * 197.3) % W;
           const sy = (i * 353.7) % H;
-          if (t.isWinter && i < 42) {
-            const spr = SNOWFLAKE_SPRITES[i % SNOWFLAKE_SPRITES.length];
-            const sz = 16 + (i % 5) * 6;
-            octx.save();
-            octx.globalAlpha = 0.28 + (i % 4) * 0.14;
-            octx.translate(sx, sy);
-            octx.rotate(i * 0.7);
-            octx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
-            octx.restore();
-          } else {
-            const sr = i % 3 === 0 ? 2 : 1.2;
-            octx.fillStyle = `rgba(245, 242, 234, ${0.14 + (i % 4) * 0.08})`;
-            octx.beginPath();
-            octx.arc(sx, sy, sr, 0, Math.PI * 2);
-            octx.fill();
-          }
+          const sr = t.isWinter ? (i % 4 === 0 ? 3.8 : 2.1) : (i % 3 === 0 ? 2 : 1.2);
+          octx.fillStyle = t.isWinter
+            ? `rgba(242, 248, 255, ${0.26 + (i % 4) * 0.16})`
+            : `rgba(245, 242, 234, ${0.14 + (i % 4) * 0.08})`;
+          octx.beginPath();
+          octx.arc(sx, sy, sr, 0, Math.PI * 2);
+          octx.fill();
         }
 
         octx.strokeStyle = "rgba(245, 242, 234, 0.12)";
@@ -3635,14 +3618,13 @@
           for (const f of snowflakes) {
             f.y += f.vy * rawDt;
             f.swayPhase += f.swaySpeed * rawDt;
-            f.rot += f.rotSpeed * rawDt;
             f.x += Math.sin(f.swayPhase) * f.swayAmp * rawDt;
-            if (f.y > height + 20) {
-              f.y = -20;
+            if (f.y > height + 10) {
+              f.y = -10;
               f.x = Math.random() * width;
             }
-            if (f.x < -20) f.x = width + 20;
-            if (f.x > width + 20) f.x = -20;
+            if (f.x < -12) f.x = width + 12;
+            if (f.x > width + 12) f.x = -12;
           }
 
           // Gradually accumulate snow on the tower roof and exposed stepped ledges
@@ -3660,13 +3642,10 @@
         if (!currentTheme().isWinter) return;
         for (const f of snowflakes) {
           if (f.isFront !== frontOnly) continue;
-          const spr = SNOWFLAKE_SPRITES[f.spriteIdx];
-          ctx.save();
-          ctx.globalAlpha = f.a;
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.rot);
-          ctx.drawImage(spr, -f.size / 2, -f.size / 2, f.size, f.size);
-          ctx.restore();
+          ctx.fillStyle = `rgba(242, 247, 255, ${f.a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 

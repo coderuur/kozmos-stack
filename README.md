@@ -40,6 +40,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 | `v2.1.3-compact-left-start-card` | Ana menü kartı küçültülerek geniş ekranda sol tarafa alındı; dönen 3D önizleme kulesi sağ açık alana (dar/mobil ekranda kartın üstüne) çakışmasız çerçevelendi |
 | `v2.1.4-auto-save-and-christmas-season` | Her oyun bitiminde sormadan otomatik yerel + global skor kaydı (mahlas girişi ana menüye alındı) ve 25 Aralık 2026 – 8 Ocak 2027 arasında 2 hafta aktif kalan kar yağışlı Yılbaşı (Christmas) teması eklendi |
 | `v2.1.5-crystal-snowflakes-and-tower-snow` | 3 farklı 6 kollu kristal kar tanesi sprite'ı (ön/arka derinlikli ve dönerek yağan) ile kulenin çatısında ve basamak kenarlarında zamanla biriken, kenarlardan sarkan 3D kar örtüsü ve iniş kar tozları eklendi |
+| `v2.1.6-cozy-snowdrift-cards-and-tower` | Yılbaşı kar yağışı sade çok derinlikli kış tanelerine geçirildi; başlangıç & oyun sonu kartlarının üst kenarına ve kule çatısına yumuşak organik dalgalı kar birikintisi eklendi |
 | `v1.1.1-unobstructed-gameover-tower` | Oyun sonunda büyük skor gizlenir; kule kartın dışında %100 engelsiz çerçevelenir |
 | `v1.1.0-modern-visuals-and-hud-fix` | HUD çakışma düzeltmesi, 3 canlı tema, gradyanlı 2.5D bloklar, temas gölgesi ve parçacıklar |
 | `v1.0.4-fix-hidden-overlay-click` | Gizli kart tıklama hatası düzeltmesi |
