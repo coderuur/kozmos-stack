@@ -8,7 +8,7 @@
   <title>Kozmos Stack</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a12'/%3E%3Cpolygon points='32,34 52,44 32,54 12,44' fill='%23785c24'/%3E%3Cpolygon points='32,24 50,33 32,42 14,33' fill='%23b58c32'/%3E%3Cpolygon points='32,12 48,20 32,28 16,20' fill='%23f0d27a'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -29,7 +29,7 @@
       --success: #79c99e;
       --danger: #e28989;
 
-      --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+      --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-ui: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --radius-panel: 16px;
@@ -121,9 +121,9 @@
 
     .brand-title {
       font-family: var(--font-display);
-      font-size: 19px;
+      font-size: 16px;
       font-weight: 600;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.01em;
       color: var(--text-primary);
       letter-spacing: 0.01em;
     }
@@ -270,10 +270,10 @@
 
     .score-value {
       font-family: var(--font-display);
-      font-size: clamp(64px, 12vw, 96px);
-      line-height: 0.96;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      font-size: clamp(60px, 11.5vw, 88px);
+      line-height: 0.98;
+      font-weight: 500;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
       transition: transform 0.14s var(--ease), color 0.18s var(--ease);
@@ -493,10 +493,11 @@
 
     .card-title {
       font-family: var(--font-display);
-      font-size: 28px;
+      font-size: 22px;
       font-weight: 600;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     .card-meta {
@@ -840,8 +841,9 @@
 
     .modal-title {
       font-family: var(--font-display);
-      font-size: 24px;
+      font-size: 19px;
       font-weight: 600;
+      letter-spacing: -0.015em;
       color: var(--text-primary);
     }
 
@@ -3564,11 +3566,11 @@
         const stratum = getStratumInfo(score).current;
         octx.textAlign = "center";
         octx.fillStyle = "#d8b562";
-        octx.font = "600 32px 'Cormorant Garamond', 'Times New Roman', serif";
+        octx.font = "600 28px 'Outfit', 'Segoe UI', sans-serif";
         octx.fillText("Kozmos Stack", W * 0.5, 144);
 
         octx.fillStyle = "#f5f2ea";
-        octx.font = "600 78px 'Cormorant Garamond', 'Times New Roman', serif";
+        octx.font = "600 66px 'Outfit', 'Segoe UI', sans-serif";
         octx.fillText(`${stratum.name} Katmanı`, W * 0.5, 236);
 
         octx.fillStyle = "#b6b1a6";
@@ -3625,7 +3627,7 @@
           octx.font = "500 24px 'Outfit', 'Segoe UI', sans-serif";
           octx.fillText(col.label, cx, cardY + 86);
           octx.fillStyle = col.accent ? "#d8b562" : "#f5f2ea";
-          octx.font = "600 76px 'Cormorant Garamond', 'Times New Roman', serif";
+          octx.font = "600 68px 'Outfit', 'Segoe UI', sans-serif";
           octx.fillText(col.val, cx, cardY + 174);
         });
 

@@ -35,6 +35,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 ## GitHub Değişim Noktaları (Checkpoint Tags)
 | Etiket | Özet |
 | :--- | :--- |
+| `v3.0.2-outfit-geometric-font` | Tüm oyun arayüzü, başlıklar, büyük skor ve fotoğraf çıktısı tek aile modern geometrik oyun fontu **Outfit**'e geçirildi (serif kaldırıldı) |
 | `v3.0.1-editorial-game-typography` | Tipografi güncellemesi: başlıklar, büyük skor ve fotoğraf çıktısı için mimari serif `Cormorant Garamond` (çevrimdışı `Times New Roman` yedekli), arayüz ve oyun metinleri için geometrik `Outfit` yazı tipine geçildi; CSP yalnızca `fonts.googleapis.com` ve `fonts.gstatic.com` için güvenli biçimde güncellendi |
 | `v3.0.0-apex-edition` | Üst seviye v3.0 güncellemesi: `60s` Sprint modu (+1.5s kusursuz bonusu), yaylı iniş fiziği & 3D takla atan kesik parçalar, 5×+ Akış (Flow) modu, Karbon & Yeşim 3D UV dokuları (toplam 6), 8 kalıcı Başarım, yaşayan irtifa gökyüzü (dağ silueti, bulutlar, kayan yıldızlar), 4 akorlu adaptif Kozmos Noktürn, isabet (%) göstergesi ve dikey gezinme + tekerlek zoom destekli 360° inceleme |
 | `v2.0.0-full-cosmic-edition` | 3 oyun modu, 4 açılabilir doku, her 10 katta Kozmik Olaylar, Son Anda slow-mo, Günlük Görev, 360° kule döndürme, 1080×1920 Story PNG, Kozmos Noktürn ambiyans müziği ve Global/Yerel Sıralama Tablosu |
