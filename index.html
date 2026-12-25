@@ -1010,7 +1010,7 @@
     <div id="startCard" class="card">
       <div class="card-head">
         <h1 class="card-title">Kozmos Kulesi</h1>
-        <span class="card-meta">Denge oyunu</span>
+        <span id="seasonBadge" class="card-meta">Denge oyunu</span>
       </div>
       <p class="card-desc">Kayan blokları tam hizada bırak. Üst üste 5 kusursuz hizalama bloğu genişletir.</p>
 
@@ -1047,6 +1047,14 @@
         </div>
       </div>
 
+      <div class="selector-group">
+        <div class="selector-label">
+          <span>Mahlas</span>
+          <span>Otomatik kaydedilir</span>
+        </div>
+        <input id="playerNameInput" class="name-input" type="text" maxlength="20" placeholder="Adın veya mahlasın" autocomplete="nickname" style="width: 100%;" />
+      </div>
+
       <button id="startBtn" class="btn-primary" type="button">Kuleyi başlat</button>
       <div class="hint-line">
         <span class="kbd">Space</span> veya tıkla · <span class="kbd">T</span> tema · <span class="kbd">M</span> ses
@@ -1075,10 +1083,6 @@
         </div>
       </div>
 
-      <div id="submitRow" class="submit-row">
-        <input id="playerNameInput" class="name-input" type="text" maxlength="20" placeholder="Mahlasın" autocomplete="nickname" />
-        <button id="submitScoreBtn" class="btn-save" type="button">Skoru kaydet</button>
-      </div>
       <div id="submitMsg" class="submit-msg"></div>
 
       <div class="action-stack">
@@ -1152,10 +1156,9 @@
       const statScore = document.getElementById("statScore");
       const statCombo = document.getElementById("statCombo");
       const statPerfects = document.getElementById("statPerfects");
-      const submitRow = document.getElementById("submitRow");
       const playerNameInput = document.getElementById("playerNameInput");
-      const submitScoreBtn = document.getElementById("submitScoreBtn");
       const submitMsg = document.getElementById("submitMsg");
+      const seasonBadge = document.getElementById("seasonBadge");
 
       const startBtn = document.getElementById("startBtn");
       const restartBtn = document.getElementById("restartBtn");
@@ -1202,8 +1205,37 @@
         { id: "goldleaf", label: "Altın Varak", req: 30 }
       ];
 
+      // 2-Week Seasonal Christmas / Yılbaşı Window (25 Aralık 2026 – 8 Ocak 2027)
+      const CHRISTMAS_START = new Date(2026, 11, 25, 0, 0, 0).getTime();
+      const CHRISTMAS_END = new Date(2027, 0, 8, 23, 59, 59).getTime();
+      const IS_CHRISTMAS_SEASON = Date.now() >= CHRISTMAS_START && Date.now() <= CHRISTMAS_END;
+
       // Quiet, grounded observatory sky palettes — color lives in the tower, not noisy background blobs
       const THEMES = [
+        ...(IS_CHRISTMAS_SEASON
+          ? [{
+              id: "christmas",
+              label: "Yılbaşı",
+              dot: "#c94b4b",
+              isWinter: true,
+              festivePalette: [
+                { h: 154, s: 42 }, // Nordic evergreen pine
+                { h: 352, s: 56 }, // Cranberry crimson
+                { h: 42,  s: 66 }, // Champagne gold
+                { h: 158, s: 34 }, // Deep spruce
+                { h: 356, s: 50 }, // Mulled berry
+                { h: 204, s: 24 }  // Winter frost ivory
+              ],
+              hueStart: 154,
+              hueStep: 0,
+              satBase: 44,
+              skyTop: "#0c1714",
+              skyBot: "#060c0a",
+              pedestalTop: "#1d2f29",
+              pedestalLeft: "#14221d",
+              pedestalRight: "#0d1714"
+            }]
+          : []),
         {
           id: "kozmos",
           label: "Kozmos",
@@ -1295,6 +1327,7 @@
       const STORAGE = {
         best: "kozmos_stack_best_v1",
         theme: "kozmos_stack_theme_v1",
+        christmasInit: "kozmos_stack_xmas_2026_seen",
         mode: "kozmos_stack_mode_v1",
         skin: "kozmos_stack_skin_v1",
         dailyDone: "kozmos_stack_daily_done_v1",
@@ -1402,7 +1435,14 @@
       const daily = getDailyChallenge();
       let dailyCompleted = safeGet(STORAGE.dailyDone, "") === daily.key;
 
-      let themeIndex = Math.max(0, THEMES.findIndex((t) => t.id === safeGet(STORAGE.theme, "kozmos")));
+      // During the 2-week Christmas season, default once to the Yılbaşı theme unless user switches
+      let initialThemeId = safeGet(STORAGE.theme, IS_CHRISTMAS_SEASON ? "christmas" : "kozmos");
+      if (IS_CHRISTMAS_SEASON && !safeGet(STORAGE.christmasInit, "")) {
+        initialThemeId = "christmas";
+        safeSet(STORAGE.christmasInit, "1");
+        safeSet(STORAGE.theme, "christmas");
+      }
+      let themeIndex = Math.max(0, THEMES.findIndex((t) => t.id === initialThemeId));
       let selectedMode = MODES[safeGet(STORAGE.mode, "classic")] ? safeGet(STORAGE.mode, "classic") : "classic";
       let bestScore = readBestScore();
       let selectedSkin = SKINS.some((s) => s.id === safeGet(STORAGE.skin, "obsidian") && bestScore >= s.req)
@@ -1417,6 +1457,7 @@
       let particles = [];
       let windLines = [];
       let stars = [];
+      let snowflakes = [];
 
       let score = 0;
       let achievedNewBest = false;
@@ -1688,8 +1729,13 @@
         }
 
         const t = currentTheme();
-        const hue = (t.hueStart + level * t.hueStep) % 360;
-        const sat = t.satBase + Math.sin(level * 0.28) * 10;
+        let hue = (t.hueStart + level * t.hueStep) % 360;
+        let sat = t.satBase + Math.sin(level * 0.28) * 10;
+        if (t.festivePalette) {
+          const swatch = t.festivePalette[level % t.festivePalette.length];
+          hue = swatch.h;
+          sat = swatch.s;
+        }
 
         if (selectedSkin === "prism") {
           const gemHue = (195 + level * 14) % 360;
@@ -1815,6 +1861,21 @@
             len: 44 + Math.random() * 58,
             speed: 320 + Math.random() * 200,
             a: 0.08 + Math.random() * 0.12
+          });
+        }
+
+        snowflakes = [];
+        const snowCount = Math.min(72, Math.floor((width * height) / 15000));
+        for (let i = 0; i < snowCount; i++) {
+          snowflakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.6 + 0.85,
+            vy: Math.random() * 28 + 18,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: Math.random() * 1.1 + 0.5,
+            swayAmp: Math.random() * 14 + 6,
+            a: Math.random() * 0.45 + 0.2
           });
         }
       }
@@ -2671,6 +2732,12 @@
         checkDailyCompletion();
       }
 
+      function getEffectivePlayerName() {
+        const cleaned = (playerNameInput.value || "").replace(/\s+/g, " ").trim().slice(0, 20);
+        if (cleaned.length >= 2) return cleaned;
+        return "Kozmos Yolcusu";
+      }
+
       function triggerGameOver(missedBlock) {
         state = "gameover";
         canvas.style.cursor = "grab";
@@ -2695,11 +2762,12 @@
         playGameOverSound();
 
         const stratum = getStratumInfo(score).current;
+        const activePlayer = getEffectivePlayerName();
         currentRunId = Date.now();
         if (score > 0) {
           recordLocalRun({
             id: currentRunId,
-            playerName: (playerNameInput.value || "").trim().slice(0, 20),
+            playerName: activePlayer,
             score,
             maxStreak,
             perfects: totalPerfects,
@@ -2724,10 +2792,8 @@
         milestoneToast.classList.remove("show");
         scoreStage.classList.add("score-hidden");
 
-        submitMsg.textContent = "";
         submitMsg.className = "submit-msg";
-        submitScoreBtn.disabled = score < 1;
-        submitRow.style.display = score >= 1 ? "flex" : "none";
+        submitMsg.textContent = score >= 1 ? `${activePlayer} · Sıralamaya kaydedildi` : "";
 
         startCard.style.display = "none";
         gameOverCard.style.display = "block";
@@ -2736,6 +2802,10 @@
         overlayEl.classList.remove("hidden");
 
         frameTowerShowcase();
+
+        if (score >= 1) {
+          autoSubmitGlobalScore(activePlayer);
+        }
       }
 
       function dropBlock() {
@@ -2968,8 +3038,10 @@
         for (let i = 0; i < 84; i++) {
           const sx = (i * 197.3) % W;
           const sy = (i * 353.7) % H;
-          const sr = i % 3 === 0 ? 2 : 1.2;
-          octx.fillStyle = `rgba(245, 242, 234, ${0.14 + (i % 4) * 0.08})`;
+          const sr = t.isWinter ? (i % 3 === 0 ? 3.2 : 1.9) : (i % 3 === 0 ? 2 : 1.2);
+          octx.fillStyle = t.isWinter
+            ? `rgba(244, 249, 255, ${0.2 + (i % 4) * 0.1})`
+            : `rgba(245, 242, 234, ${0.14 + (i % 4) * 0.08})`;
           octx.beginPath();
           octx.arc(sx, sy, sr, 0, Math.PI * 2);
           octx.fill();
@@ -3196,28 +3268,10 @@
         }
       }
 
-      async function submitGlobalScore() {
-        if (scoreSubmitted || score < 1) return;
-        const cleanName = playerNameInput.value.replace(/\s+/g, " ").trim();
-        if (cleanName.length < 2 || cleanName.length > 20) {
-          submitMsg.className = "submit-msg err";
-          submitMsg.textContent = "Mahlas 2 ile 20 karakter arasında olmalı";
-          return;
-        }
-        safeSet(STORAGE.playerName, cleanName);
-        tagCurrentLocalRun(cleanName);
-
-        if (!apiOrigin) {
-          submitMsg.className = "submit-msg";
-          submitMsg.textContent = `${cleanName} olarak yerel sıralamaya kaydedildi`;
-          scoreSubmitted = true;
-          submitScoreBtn.disabled = true;
-          return;
-        }
-
-        submitScoreBtn.disabled = true;
-        submitMsg.className = "submit-msg";
-        submitMsg.textContent = "Kaydediliyor";
+      async function autoSubmitGlobalScore(cleanName) {
+        if (scoreSubmitted || score < 1 || !apiOrigin) return;
+        const safeName = cleanName.replace(/[^A-Za-z0-9çğıöşüÇĞİÖŞÜ _.\-]/g, "").trim();
+        if (safeName.length < 2 || safeName.length > 20) return;
 
         try {
           const res = await fetchWithTimeout(
@@ -3226,7 +3280,7 @@
               method: "POST",
               headers: { "Content-Type": "application/json", Accept: "application/json" },
               body: JSON.stringify({
-                player_name: cleanName,
+                player_name: safeName,
                 score,
                 max_streak: maxStreak,
                 perfect_count: totalPerfects,
@@ -3237,21 +3291,14 @@
             6000
           );
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            const detail = typeof data.detail === "string" ? data.detail : "Skor kaydedilemedi";
-            submitScoreBtn.disabled = false;
-            submitMsg.className = "submit-msg err";
-            submitMsg.textContent = detail;
-            return;
+          if (!res.ok) return;
+          scoreSubmitted = true;
+          if (state === "gameover") {
+            submitMsg.className = "submit-msg";
+            submitMsg.textContent = `${safeName} · Global sıralamada #${data.rank}`;
           }
-          scoreSubmitted = true;
-          submitMsg.className = "submit-msg";
-          submitMsg.textContent = `Global sıralamaya kaydedildi · ${MODES[selectedMode].label} #${data.rank}`;
         } catch {
-          scoreSubmitted = true;
-          submitScoreBtn.disabled = true;
-          submitMsg.className = "submit-msg";
-          submitMsg.textContent = `${cleanName} olarak yerel sıralamaya kaydedildi (global sunucu çevrimdışı)`;
+          // Local save already succeeded silently
         }
       }
 
@@ -3348,6 +3395,20 @@
             }
           }
         }
+
+        if (currentTheme().isWinter) {
+          for (const f of snowflakes) {
+            f.y += f.vy * rawDt;
+            f.swayPhase += f.swaySpeed * rawDt;
+            f.x += Math.sin(f.swayPhase) * f.swayAmp * rawDt;
+            if (f.y > height + 8) {
+              f.y = -8;
+              f.x = Math.random() * width;
+            }
+            if (f.x < -10) f.x = width + 10;
+            if (f.x > width + 10) f.x = -10;
+          }
+        }
       }
 
       function drawBackground() {
@@ -3358,13 +3419,23 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
 
-        // Quiet steady pinpoint stars — no noisy blobs or floating dust
+        // Quiet steady pinpoint stars
         for (const s of stars) {
           const sy = ((s.y + camY * 0.1) % height + height) % height;
           ctx.fillStyle = `rgba(245, 242, 234, ${s.a.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(s.x, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
+        }
+
+        // Gentle winter snowfall when seasonal Yılbaşı theme is active
+        if (t.isWinter) {
+          for (const f of snowflakes) {
+            ctx.fillStyle = `rgba(242, 248, 255, ${f.a.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         if (activeBlock && activeBlock.hasWind) {
@@ -3505,11 +3576,6 @@
         captureTowerPhoto();
       });
 
-      submitScoreBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        submitGlobalScore();
-      });
-
       ["pointerdown", "mousedown", "click"].forEach((evt) => {
         playerNameInput.addEventListener(evt, (e) => {
           e.stopPropagation();
@@ -3517,11 +3583,17 @@
         });
       });
 
+      playerNameInput.addEventListener("input", () => {
+        const cleaned = playerNameInput.value.replace(/\s+/g, " ").trim().slice(0, 20);
+        safeSet(STORAGE.playerName, cleaned);
+      });
+
       playerNameInput.addEventListener("keydown", (e) => {
         e.stopPropagation();
         if (e.key === "Enter") {
           e.preventDefault();
-          submitGlobalScore();
+          playerNameInput.blur();
+          if (state === "idle") startGame();
         }
       });
 
@@ -3601,6 +3673,9 @@
       window.addEventListener("resize", resize);
 
       // Boot
+      if (IS_CHRISTMAS_SEASON && seasonBadge) {
+        seasonBadge.textContent = "Yılbaşı · 8 Ocak'a kadar";
+      }
       playerNameInput.value = resolveInitialPlayerName();
       resize();
       refreshDailyUI();

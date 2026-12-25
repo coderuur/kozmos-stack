@@ -38,6 +38,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 | `v2.1.1-perspective-3d-materials` | 2D piksel desenleri kaldırılarak tüm 4 blok dokusu (Kintsugi altın damarlı oymalı Mermer, 4 yüzeyli mücevher kesimli Cam Prizma, içe oyuk külçe Altın ve temiz mat Obsidyen) gerçek 3D izometrik UV perspektifinde yeniden tasarlandı |
 | `v2.1.2-fix-nickname-input-and-offline-save` | Evrensel `* { user-select: none }` kuralının mahlas yazımını engellemesi giderildi; `file://` masaüstü kullanımında `Failed to fetch` hatası kaldırılarak çevrimdışı yerel mahlas kaydı ve 6 sn zaman aşımı koruması eklendi |
 | `v2.1.3-compact-left-start-card` | Ana menü kartı küçültülerek geniş ekranda sol tarafa alındı; dönen 3D önizleme kulesi sağ açık alana (dar/mobil ekranda kartın üstüne) çakışmasız çerçevelendi |
+| `v2.1.4-auto-save-and-christmas-season` | Her oyun bitiminde sormadan otomatik yerel + global skor kaydı (mahlas girişi ana menüye alındı) ve 25 Aralık 2026 – 8 Ocak 2027 arasında 2 hafta aktif kalan kar yağışlı Yılbaşı (Christmas) teması eklendi |
 | `v1.1.1-unobstructed-gameover-tower` | Oyun sonunda büyük skor gizlenir; kule kartın dışında %100 engelsiz çerçevelenir |
 | `v1.1.0-modern-visuals-and-hud-fix` | HUD çakışma düzeltmesi, 3 canlı tema, gradyanlı 2.5D bloklar, temas gölgesi ve parçacıklar |
 | `v1.0.4-fix-hidden-overlay-click` | Gizli kart tıklama hatası düzeltmesi |
