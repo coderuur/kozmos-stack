@@ -651,8 +651,8 @@
 
     .btn-row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
+      grid-template-columns: 1fr auto auto;
+      gap: 7px;
     }
 
     .btn-primary {
@@ -890,6 +890,10 @@
       </div>
     </div>
     <div class="hud-actions">
+      <button id="menuBtn" class="pill" type="button" style="display: none;" aria-label="Ana menüye dön">
+        <span>⌂</span>
+        <span>Ana Menü</span>
+      </button>
       <div class="pill" title="En yüksek skor">
         <span class="pill-muted">REKOR</span>
         <span id="bestScore">0</span>
@@ -990,10 +994,11 @@
 
       <div class="btn-row">
         <button id="restartBtn" class="btn-primary" type="button">Tekrar Oyna</button>
+        <button id="overMenuBtn" class="btn-secondary" type="button">Ana Menü</button>
         <button id="storyBtn" class="btn-secondary" type="button">Story PNG</button>
       </div>
       <div class="hint-line">
-        <span class="kbd">Space</span> / <span class="kbd">R</span> yeniden başlat · Kuleyi 360° çevirebilirsin
+        <span class="kbd">Space</span> / <span class="kbd">R</span> tekrar · <span class="kbd">Esc</span> ana menü
       </div>
     </div>
   </div>
@@ -1055,6 +1060,8 @@
 
       const startBtn = document.getElementById("startBtn");
       const restartBtn = document.getElementById("restartBtn");
+      const menuBtn = document.getElementById("menuBtn");
+      const overMenuBtn = document.getElementById("overMenuBtn");
       const storyBtn = document.getElementById("storyBtn");
       const soundToggle = document.getElementById("soundToggle");
       const soundLabel = document.getElementById("soundLabel");
@@ -2365,13 +2372,34 @@
           colors: blockColor(0)
         });
 
+        // Main Menu live 3-tier preview monolith so players can admire skins/themes before starting
+        if (state === "idle") {
+          const previewTiers = [
+            { size: BASE_SIZE * 0.84, level: 1, y: BLOCK_HEIGHT },
+            { size: BASE_SIZE * 0.68, level: 2, y: BLOCK_HEIGHT * 2 }
+          ];
+          for (const tier of previewTiers) {
+            blocks.push({
+              x: -tier.size / 2,
+              z: -tier.size / 2,
+              w: tier.size,
+              d: tier.size,
+              y: tier.y,
+              h: BLOCK_HEIGHT,
+              level: tier.level,
+              flash: 0,
+              colors: blockColor(tier.level)
+            });
+          }
+        }
+
         activeBlock = null;
-        camY = 0;
-        targetCamY = 0;
-        camZoom = 1;
-        targetCamZoom = 1;
+        camY = state === "idle" ? BLOCK_HEIGHT : 0;
+        targetCamY = camY;
+        camZoom = state === "idle" ? 0.82 : 1;
+        targetCamZoom = camZoom;
         targetOriginX = 0.5;
-        targetOriginY = state === "idle" ? 0.34 : 0.65;
+        targetOriginY = state === "idle" ? 0.27 : 0.65;
         camOriginX = targetOriginX;
         camOriginY = targetOriginY;
 
@@ -2770,12 +2798,32 @@
         spawnNextBlock();
       }
 
+      function goToMainMenu() {
+        state = "idle";
+        isDraggingOrbit = false;
+        canvas.style.cursor = "default";
+        menuBtn.style.display = "none";
+        resetTower();
+        refreshDailyUI();
+        applyThemeAndSkinUI();
+        scoreStage.classList.add("score-hidden");
+        gameOverCard.style.display = "none";
+        startCard.style.display = "block";
+        overlayEl.classList.remove("overlay-gameover");
+        overlayEl.classList.remove("hidden");
+        setAmbientLevel(0.012);
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      }
+
       function startGame() {
         ensureAudio();
         state = "playing";
         runStartedAt = performance.now();
         resetTower();
         canvas.style.cursor = "pointer";
+        menuBtn.style.display = "inline-flex";
         startCard.style.display = "none";
         gameOverCard.style.display = "none";
         overlayEl.classList.remove("overlay-gameover");
@@ -3090,7 +3138,7 @@
           }
         }
 
-        // Orbit physics on Game Over
+        // Orbit physics on Game Over & gentle preview turntable on Main Menu
         if (state === "gameover") {
           if (!isDraggingOrbit) {
             orbitAngle += orbitVelocity * rawDt;
@@ -3099,6 +3147,8 @@
               orbitAngle += 0.2 * rawDt;
             }
           }
+        } else if (state === "idle") {
+          orbitAngle += 0.26 * rawDt;
         } else {
           orbitAngle += (0 - orbitAngle) * (1 - Math.exp(-8 * rawDt));
         }
@@ -3341,6 +3391,16 @@
         startGame();
       });
 
+      menuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToMainMenu();
+      });
+
+      overMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToMainMenu();
+      });
+
       storyBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         downloadStoryPng();
@@ -3391,6 +3451,9 @@
           } else if (state === "gameover" && performance.now() >= canRestartAt) {
             startGame();
           }
+        } else if (e.code === "Escape" && (state === "playing" || state === "gameover")) {
+          e.preventDefault();
+          goToMainMenu();
         } else if (e.code === "KeyR" && state === "gameover") {
           e.preventDefault();
           startGame();
