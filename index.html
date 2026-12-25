@@ -341,6 +341,66 @@
       padding: 0 16px max(16px, env(safe-area-inset-bottom));
     }
 
+    .overlay.overlay-start {
+      padding: 0 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    .overlay.overlay-start .card {
+      width: min(316px, 100%);
+      padding: 16px;
+    }
+
+    .overlay.overlay-start .card-title {
+      font-size: 20px;
+    }
+
+    .overlay.overlay-start .card-desc {
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .overlay.overlay-start .daily-box {
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    .overlay.overlay-start .selector-group {
+      margin-bottom: 12px;
+    }
+
+    .overlay.overlay-start .selector-label {
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+
+    .overlay.overlay-start .seg-btn {
+      padding: 6px 4px;
+      font-size: 11.5px;
+      gap: 3px;
+    }
+
+    .overlay.overlay-start .btn-primary {
+      height: 40px;
+      font-size: 13.5px;
+    }
+
+    .overlay.overlay-start .hint-line {
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    @media (min-width: 720px) {
+      .overlay.overlay-start {
+        align-items: flex-start;
+        justify-content: center;
+        padding: 64px 16px 20px 32px;
+      }
+
+      .overlay.overlay-start .card {
+        width: 308px;
+      }
+    }
+
     .card {
       width: min(384px, 100%);
       padding: 20px;
@@ -946,7 +1006,7 @@
     </div>
   </div>
 
-  <div id="overlay" class="overlay">
+  <div id="overlay" class="overlay overlay-start">
     <div id="startCard" class="card">
       <div class="card-head">
         <h1 class="card-title">Kozmos Kulesi</h1>
@@ -1769,6 +1829,8 @@
         initAtmosphere();
         if (state === "gameover") {
           frameTowerShowcase();
+        } else if (state === "idle") {
+          frameIdleShowcase(false);
         }
       }
 
@@ -2391,14 +2453,18 @@
         }
 
         activeBlock = null;
-        camY = state === "idle" ? BLOCK_HEIGHT : 0;
-        targetCamY = camY;
-        camZoom = state === "idle" ? 0.82 : 1;
-        targetCamZoom = camZoom;
-        targetOriginX = 0.5;
-        targetOriginY = state === "idle" ? 0.25 : 0.65;
-        camOriginX = targetOriginX;
-        camOriginY = targetOriginY;
+        if (state === "idle") {
+          frameIdleShowcase(true);
+        } else {
+          camY = 0;
+          targetCamY = 0;
+          camZoom = 1;
+          targetCamZoom = 1;
+          targetOriginX = 0.5;
+          targetOriginY = 0.65;
+          camOriginX = targetOriginX;
+          camOriginY = targetOriginY;
+        }
 
         milestoneToast.classList.remove("show");
         milestoneToast.textContent = "";
@@ -2498,6 +2564,56 @@
         } else {
           comboEl.classList.remove("show");
           comboEl.textContent = "";
+        }
+      }
+
+      function frameIdleShowcase(snap = false) {
+        const topY = BLOCK_HEIGHT * 3;
+        const botY = -115;
+        const worldSpanY = BASE_SIZE + (topY - botY);
+        const worldSpanX = BASE_SIZE * 2 * COS30;
+        const baseScale = getBaseScale();
+        const cardW = startCard.offsetWidth || 308;
+        const cardH = startCard.offsetHeight || 340;
+
+        if (width >= 720) {
+          // Wide screen: compact Start card sits on left, 3D preview tower floats cleanly on right
+          const leftBound = 32 + cardW + 28;
+          const rightBound = width - 28;
+          const stageW = Math.max(200, rightBound - leftBound);
+          const topBound = 84;
+          const bottomBound = height - 36;
+          const stageH = Math.max(200, bottomBound - topBound);
+
+          targetOriginX = (leftBound + stageW * 0.5) / width;
+          targetOriginY = (topBound + stageH * 0.52) / height;
+          targetCamY = (topY + botY) * 0.5;
+          targetCamZoom = Math.min(
+            0.96,
+            Math.max(0.45, Math.min((stageH * 0.78) / (worldSpanY * baseScale), (stageW * 0.78) / (worldSpanX * baseScale)))
+          );
+        } else {
+          // Narrow / portrait screen: Start card sits at bottom, preview tower sits cleanly above it
+          const cardTop = height - cardH - 18;
+          const topBound = 76;
+          const bottomBound = Math.max(topBound + 120, cardTop - 16);
+          const stageH = Math.max(120, bottomBound - topBound);
+          const stageW = width * 0.82;
+
+          targetOriginX = 0.5;
+          targetOriginY = (topBound + stageH * 0.52) / height;
+          targetCamY = (topY + botY) * 0.5;
+          targetCamZoom = Math.min(
+            0.84,
+            Math.max(0.36, Math.min((stageH * 0.84) / (worldSpanY * baseScale), stageW / (worldSpanX * baseScale)))
+          );
+        }
+
+        if (snap) {
+          camY = targetCamY;
+          camZoom = targetCamZoom;
+          camOriginX = targetOriginX;
+          camOriginY = targetOriginY;
         }
       }
 
@@ -2615,6 +2731,7 @@
 
         startCard.style.display = "none";
         gameOverCard.style.display = "block";
+        overlayEl.classList.remove("overlay-start");
         overlayEl.classList.add("overlay-gameover");
         overlayEl.classList.remove("hidden");
 
@@ -2803,7 +2920,9 @@
         gameOverCard.style.display = "none";
         startCard.style.display = "block";
         overlayEl.classList.remove("overlay-gameover");
+        overlayEl.classList.add("overlay-start");
         overlayEl.classList.remove("hidden");
+        frameIdleShowcase(false);
         setAmbientLevel(0.012);
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
@@ -2820,6 +2939,7 @@
         startCard.style.display = "none";
         gameOverCard.style.display = "none";
         overlayEl.classList.remove("overlay-gameover");
+        overlayEl.classList.remove("overlay-start");
         overlayEl.classList.add("hidden");
         scoreStage.classList.remove("score-hidden");
         setAmbientLevel(0.038);
