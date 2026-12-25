@@ -38,7 +38,11 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas, .hud-top, .score-stage, button {
       user-select: none;
+      -webkit-user-select: none;
     }
 
     html, body {
@@ -573,8 +577,13 @@
       border: 1px solid var(--border);
       background: var(--bg-canvas);
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: 14px;
+      cursor: text;
+      pointer-events: auto;
+      position: relative;
+      z-index: 2;
       user-select: text;
+      -webkit-user-select: text;
       transition: border-color 0.15s var(--ease);
     }
 
@@ -1287,7 +1296,7 @@
         } catch {}
         const saved = isAllowedApiOrigin(safeGet(STORAGE.apiOrigin, ""));
         if (saved) return saved;
-        if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" || window.location.protocol === "file:") {
+        if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
           return "http://127.0.0.1:8000";
         }
         return "";
@@ -1385,7 +1394,8 @@
       let shakeIntensity = 0;
       let lastTime = 0;
       let canRestartAt = 0;
-      let activeLbTab = "global";
+      let activeLbTab = apiOrigin ? "global" : "local";
+      let currentRunId = 0;
 
       // Audio (Web Audio API synth + Kozmos Nocturne Ambient Pad)
       let audioCtx = null;
@@ -2569,8 +2579,11 @@
         playGameOverSound();
 
         const stratum = getStratumInfo(score).current;
+        currentRunId = Date.now();
         if (score > 0) {
           recordLocalRun({
+            id: currentRunId,
+            playerName: (playerNameInput.value || "").trim().slice(0, 20),
             score,
             maxStreak,
             perfects: totalPerfects,
@@ -2958,7 +2971,9 @@
           const info = document.createElement("div");
           const name = document.createElement("div");
           name.className = "lb-name";
-          name.textContent = isGlobal ? r.player_name : `${r.stratum} Katmanı`;
+          name.textContent = isGlobal
+            ? r.player_name
+            : (r.playerName ? `${r.playerName} · ${r.stratum}` : `${r.stratum} Katmanı`);
 
           const meta = document.createElement("div");
           meta.className = "lb-meta";
@@ -2981,6 +2996,42 @@
           row.appendChild(sc);
           lbList.appendChild(row);
         });
+      }
+
+      function tagCurrentLocalRun(playerName) {
+        const runs = readLocalRuns();
+        let tagged = false;
+        for (const r of runs) {
+          if (currentRunId && r.id === currentRunId) {
+            r.playerName = playerName;
+            tagged = true;
+            break;
+          }
+        }
+        if (!tagged && score > 0) {
+          runs.push({
+            id: currentRunId || Date.now(),
+            playerName,
+            score,
+            maxStreak,
+            perfects: totalPerfects,
+            mode: selectedMode,
+            stratum: getStratumInfo(score).current.name,
+            date: getTodayKey()
+          });
+          runs.sort((a, b) => (b.score - a.score) || (b.maxStreak - a.maxStreak));
+        }
+        safeSet(STORAGE.localRuns, JSON.stringify(runs.slice(0, 10)));
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs = 6000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       async function loadLeaderboard() {
@@ -3008,11 +3059,12 @@
         lbList.appendChild(loading);
 
         try {
-          const res = await fetch(`${apiOrigin}/api/stack/leaderboard?mode=all&limit=15`, {
-            method: "GET",
-            headers: { Accept: "application/json" }
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          const res = await fetchWithTimeout(
+            `${apiOrigin}/api/stack/leaderboard?mode=all&limit=15`,
+            { method: "GET", headers: { Accept: "application/json" } },
+            6000
+          );
+          if (!res.ok) throw new Error("HTTP_" + res.status);
           const data = await res.json();
           renderLeaderboardRows(Array.isArray(data.entries) ? data.entries : [], true);
         } catch {
@@ -3029,14 +3081,15 @@
         const cleanName = playerNameInput.value.replace(/\s+/g, " ").trim();
         if (cleanName.length < 2 || cleanName.length > 20) {
           submitMsg.className = "submit-msg err";
-          submitMsg.textContent = "İsim 2 ile 20 karakter arasında olmalı";
+          submitMsg.textContent = "Mahlas 2 ile 20 karakter arasında olmalı";
           return;
         }
         safeSet(STORAGE.playerName, cleanName);
+        tagCurrentLocalRun(cleanName);
 
         if (!apiOrigin) {
           submitMsg.className = "submit-msg";
-          submitMsg.textContent = "Yerel rekorlarına kaydedildi";
+          submitMsg.textContent = `${cleanName} olarak yerel sıralamaya kaydedildi`;
           scoreSubmitted = true;
           submitScoreBtn.disabled = true;
           return;
@@ -3047,29 +3100,38 @@
         submitMsg.textContent = "Kaydediliyor";
 
         try {
-          const res = await fetch(`${apiOrigin}/api/stack/score`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              player_name: cleanName,
-              score,
-              max_streak: maxStreak,
-              perfect_count: totalPerfects,
-              mode: selectedMode,
-              duration_ms: Math.max(600, runDurationMs)
-            })
-          });
+          const res = await fetchWithTimeout(
+            `${apiOrigin}/api/stack/score`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                player_name: cleanName,
+                score,
+                max_streak: maxStreak,
+                perfect_count: totalPerfects,
+                mode: selectedMode,
+                duration_ms: Math.max(600, runDurationMs)
+              })
+            },
+            6000
+          );
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error(data.detail || "Skor kaydedilemedi");
+            const detail = typeof data.detail === "string" ? data.detail : "Skor kaydedilemedi";
+            submitScoreBtn.disabled = false;
+            submitMsg.className = "submit-msg err";
+            submitMsg.textContent = detail;
+            return;
           }
           scoreSubmitted = true;
           submitMsg.className = "submit-msg";
-          submitMsg.textContent = `Kaydedildi · ${MODES[selectedMode].label} sıralamasında #${data.rank}`;
-        } catch (err) {
-          submitScoreBtn.disabled = false;
-          submitMsg.className = "submit-msg err";
-          submitMsg.textContent = err instanceof Error ? err.message : "Sunucuya bağlanılamadı";
+          submitMsg.textContent = `Global sıralamaya kaydedildi · ${MODES[selectedMode].label} #${data.rank}`;
+        } catch {
+          scoreSubmitted = true;
+          submitScoreBtn.disabled = true;
+          submitMsg.className = "submit-msg";
+          submitMsg.textContent = `${cleanName} olarak yerel sıralamaya kaydedildi (global sunucu çevrimdışı)`;
         }
       }
 
@@ -3328,6 +3390,13 @@
         submitGlobalScore();
       });
 
+      ["pointerdown", "mousedown", "click"].forEach((evt) => {
+        playerNameInput.addEventListener(evt, (e) => {
+          e.stopPropagation();
+          playerNameInput.focus();
+        });
+      });
+
       playerNameInput.addEventListener("keydown", (e) => {
         e.stopPropagation();
         if (e.key === "Enter") {
@@ -3350,7 +3419,8 @@
       lbTabLocal.addEventListener("click", () => { activeLbTab = "local"; loadLeaderboard(); });
 
       window.addEventListener("keydown", (e) => {
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement === playerNameInput) return;
         if (lbModal.classList.contains("open")) {
           if (e.code === "Escape") lbModal.classList.remove("open");
           return;

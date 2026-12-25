@@ -36,6 +36,7 @@ Kozmos estetiğinde hazırlanmış, kurulum gerektirmeyen tek dosyalık **2.5D/3
 | `v2.0.2-main-menu-navigation` | Üst HUD, oyun sonu kartı ve `Esc` tuşundan tek tıkla Ana Menüye dönüş (`goToMainMenu`) ve ana menüde seçilen blok dokusunun canlı dönen 3 katlı 3D önizlemesi eklendi |
 | `v2.1.0-unslop-redesign` | Tam 9 adımlı Unslop tasarım temizliği: nebula/glow/gradyan buton & metinler kaldırıldı, tek sıcak-obsidyen nötr skalaya ve 16px 1.5px çizgi ikon setine geçildi, tüm etiketler sade cümle düzenine alındı, "Story PNG" → "Fotoğrafını çek" olarak yenilendi |
 | `v2.1.1-perspective-3d-materials` | 2D piksel desenleri kaldırılarak tüm 4 blok dokusu (Kintsugi altın damarlı oymalı Mermer, 4 yüzeyli mücevher kesimli Cam Prizma, içe oyuk külçe Altın ve temiz mat Obsidyen) gerçek 3D izometrik UV perspektifinde yeniden tasarlandı |
+| `v2.1.2-fix-nickname-input-and-offline-save` | Evrensel `* { user-select: none }` kuralının mahlas yazımını engellemesi giderildi; `file://` masaüstü kullanımında `Failed to fetch` hatası kaldırılarak çevrimdışı yerel mahlas kaydı ve 6 sn zaman aşımı koruması eklendi |
 | `v1.1.1-unobstructed-gameover-tower` | Oyun sonunda büyük skor gizlenir; kule kartın dışında %100 engelsiz çerçevelenir |
 | `v1.1.0-modern-visuals-and-hud-fix` | HUD çakışma düzeltmesi, 3 canlı tema, gradyanlı 2.5D bloklar, temas gölgesi ve parçacıklar |
 | `v1.0.4-fix-hidden-overlay-click` | Gizli kart tıklama hatası düzeltmesi |
