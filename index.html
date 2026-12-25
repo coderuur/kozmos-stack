@@ -179,6 +179,12 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .score-stage.score-hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px);
     }
 
     .score-value {
@@ -305,6 +311,53 @@
     .overlay.hidden .card,
     .overlay.hidden button {
       pointer-events: none;
+    }
+
+    .overlay.overlay-gameover {
+      padding: 0 16px max(18px, env(safe-area-inset-bottom));
+    }
+
+    .overlay.overlay-gameover .card {
+      padding: 18px 18px 16px;
+    }
+
+    .overlay.overlay-gameover .card-title {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .overlay.overlay-gameover .card-desc {
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .overlay.overlay-gameover .stats-grid {
+      margin-bottom: 12px;
+    }
+
+    .overlay.overlay-gameover .stat-box {
+      padding: 8px 6px;
+    }
+
+    .overlay.overlay-gameover .btn-primary {
+      height: 44px;
+    }
+
+    .overlay.overlay-gameover .hint-line {
+      margin-top: 9px;
+    }
+
+    @media (min-width: 840px) {
+      .overlay.overlay-gameover {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0 42px 0 18px;
+      }
+
+      .overlay.overlay-gameover .card {
+        width: 348px;
+        padding: 22px 22px 18px;
+      }
     }
 
     .card {
@@ -488,7 +541,7 @@
     </div>
   </header>
 
-  <div class="score-stage" aria-live="polite">
+  <div id="scoreStage" class="score-stage" aria-live="polite">
     <div id="scoreValue" class="score-value">0</div>
     <div class="hud-feedback">
       <div id="comboBadge" class="combo-badge"></div>
@@ -543,6 +596,7 @@
       const ctx = canvas.getContext("2d");
 
       // DOM refs
+      const scoreStage = document.getElementById("scoreStage");
       const scoreEl = document.getElementById("scoreValue");
       const comboEl = document.getElementById("comboBadge");
       const bestEl = document.getElementById("bestScore");
@@ -722,6 +776,10 @@
       let targetCamY = 0;
       let camZoom = 1;
       let targetCamZoom = 1;
+      let camOriginX = 0.5;
+      let targetOriginX = 0.5;
+      let camOriginY = 0.42;
+      let targetOriginY = 0.42;
       let shakeTime = 0;
       let shakeIntensity = 0;
       let lastTime = 0;
@@ -911,6 +969,9 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         initAtmosphere();
+        if (state === "gameover") {
+          frameTowerShowcase();
+        }
       }
 
       function getBaseScale() {
@@ -920,8 +981,8 @@
 
       function project(wx, wy, wz) {
         const scale = getBaseScale() * camZoom;
-        const originX = width * 0.5;
-        const originY = height * 0.65;
+        const originX = width * camOriginX;
+        const originY = height * camOriginY;
 
         let sx = 0;
         let sy = 0;
@@ -1142,8 +1203,8 @@
           z: -BASE_SIZE / 2,
           w: BASE_SIZE,
           d: BASE_SIZE,
-          y: -270,
-          h: 270,
+          y: -115,
+          h: 115,
           colors: pedestalColors(),
           isPedestal: true
         });
@@ -1165,6 +1226,10 @@
         targetCamY = 0;
         camZoom = 1;
         targetCamZoom = 1;
+        targetOriginX = 0.5;
+        targetOriginY = state === "idle" ? 0.42 : 0.65;
+        camOriginX = targetOriginX;
+        camOriginY = targetOriginY;
 
         milestoneToast.classList.remove("show");
         milestoneToast.textContent = "";
@@ -1249,6 +1314,50 @@
         }
       }
 
+      function frameTowerShowcase() {
+        const topBlock = blocks[blocks.length - 1];
+        const topY = topBlock ? topBlock.y + topBlock.h : BLOCK_HEIGHT;
+        const botY = -115;
+        const worldSpanY = BASE_SIZE + (topY - botY);
+        const worldSpanX = BASE_SIZE * 2 * COS30;
+        const baseScale = getBaseScale();
+        const cardW = gameOverCard.offsetWidth || 348;
+        const cardH = gameOverCard.offsetHeight || 260;
+
+        if (width >= 840) {
+          // Wide screen: card sits on right, tower shines cleanly on left
+          const leftPad = 28;
+          const rightLimit = Math.max(260, width - cardW - 68);
+          const stageW = Math.max(200, rightLimit - leftPad);
+          const topBound = 86;
+          const bottomBound = height - 36;
+          const stageH = Math.max(180, bottomBound - topBound);
+
+          targetOriginX = (leftPad + stageW * 0.5) / width;
+          targetOriginY = (topBound + stageH * 0.5) / height;
+          targetCamY = (topY + botY) * 0.5;
+          targetCamZoom = Math.min(
+            0.94,
+            Math.max(0.24, Math.min((stageH * 0.86) / (worldSpanY * baseScale), (stageW * 0.84) / (worldSpanX * baseScale)))
+          );
+        } else {
+          // Portrait / vertical window: card sits at bottom, entire tower frames above it
+          const cardTop = height - cardH - 22;
+          const topBound = 76;
+          const bottomBound = Math.max(topBound + 150, cardTop - 24);
+          const stageH = Math.max(150, bottomBound - topBound);
+          const stageW = width * 0.86;
+
+          targetOriginX = 0.5;
+          targetOriginY = (topBound + stageH * 0.5) / height;
+          targetCamY = (topY + botY) * 0.5;
+          targetCamZoom = Math.min(
+            0.88,
+            Math.max(0.22, Math.min((stageH * 0.86) / (worldSpanY * baseScale), stageW / (worldSpanX * baseScale)))
+          );
+        }
+      }
+
       function triggerGameOver(missedBlock) {
         state = "gameover";
         canvas.style.cursor = "default";
@@ -1275,10 +1384,6 @@
           saveBestScore(bestScore);
         }
 
-        const towerHeight = Math.max(BLOCK_HEIGHT, (blocks.length - 1) * BLOCK_HEIGHT);
-        targetCamY = towerHeight * 0.4;
-        targetCamZoom = Math.max(0.42, Math.min(0.92, 285 / (towerHeight + 175)));
-
         const stratum = getStratumInfo(score).current;
         overKicker.textContent = achievedNewBest ? "✦ YENİ REKOR" : "Kule Tamamlandı";
         overRankTitle.textContent = `${stratum.name} Katmanı`;
@@ -1290,10 +1395,15 @@
         comboEl.classList.remove("visible");
         comboEl.textContent = "";
         milestoneToast.classList.remove("show");
+        scoreStage.classList.add("score-hidden");
 
         startCard.style.display = "none";
         gameOverCard.style.display = "block";
+        overlayEl.classList.add("overlay-gameover");
         overlayEl.classList.remove("hidden");
+
+        // Measure actual rendered card bounds and frame entire tower unobstructed
+        frameTowerShowcase();
       }
 
       function dropBlock() {
@@ -1448,12 +1558,14 @@
 
       function startGame() {
         ensureAudio();
-        resetTower();
         state = "playing";
+        resetTower();
         canvas.style.cursor = "pointer";
         startCard.style.display = "none";
         gameOverCard.style.display = "none";
+        overlayEl.classList.remove("overlay-gameover");
         overlayEl.classList.add("hidden");
+        scoreStage.classList.remove("score-hidden");
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
@@ -1489,6 +1601,8 @@
         const camLerp = 1 - Math.exp(-6.8 * dt);
         camY += (targetCamY - camY) * camLerp;
         camZoom += (targetCamZoom - camZoom) * camLerp;
+        camOriginX += (targetOriginX - camOriginX) * camLerp;
+        camOriginY += (targetOriginY - camOriginY) * camLerp;
 
         if (shakeTime > 0) {
           shakeTime = Math.max(0, shakeTime - dt);
